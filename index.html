@@ -1,0 +1,2551 @@
+<!DOCTYPE html>
+<html lang="vi"><head><script data-bard-client-injected="true">(function(firebaseConfig, initialAuthToken, appId) {
+        window.__firebase_config = firebaseConfig;
+        window.__initial_auth_token = initialAuthToken;
+        window.__app_id = appId;
+            })("\n{\n  \"apiKey\": \"AIzaSyCqyCcs2R2e7AegGjvFAwG98wlamtbHvZY\",\n  \"authDomain\": \"bard-frontend.firebaseapp.com\",\n  \"projectId\": \"bard-frontend\",\n  \"storageBucket\": \"bard-frontend.firebasestorage.app\",\n  \"messagingSenderId\": \"175205271074\",\n  \"appId\": \"1:175205271074:web:2b7bd4d34d33bf38e6ec7b\"\n}\n","eyJhbGciOiJSUzI1NiIsImtpZCI6ImU1MzJlZTE3NDhmMzVlYzA5NDhjNzI4ODgzMWYwYjZmZTU3OThhZWIiLCJ0eXAiOiJKV1QifQ.eyJzdWIiOiJmaXJlYmFzZS1hZG1pbnNkay1mYnN2Y0BiYXJkLWZyb250ZW5kLmlhbS5nc2VydmljZWFjY291bnQuY29tIiwiYXVkIjoiaHR0cHM6Ly9pZGVudGl0eXRvb2xraXQuZ29vZ2xlYXBpcy5jb20vZ29vZ2xlLmlkZW50aXR5LmlkZW50aXR5dG9vbGtpdC52MS5JZGVudGl0eVRvb2xraXQiLCJ1aWQiOiIxMDI2MTk3NzA0NzM5ODUzOTg4OSIsImlzcyI6ImZpcmViYXNlLWFkbWluc2RrLWZic3ZjQGJhcmQtZnJvbnRlbmQuaWFtLmdzZXJ2aWNlYWNjb3VudC5jb20iLCJjbGFpbXMiOnsiYXBwSWQiOiJjXzRhOTEwNGYzYTJmZmJkNzhfaW5kZXguaHRtbC0xMTgifSwiZXhwIjoxNzk2ODMzOTAzLCJpYXQiOjE3OTY4MzAzMDMsImFsZyI6IlJTMjU2In0.XKeOVD5hB5fzxVKBJmlBXFahK9j5OKKXGQrGt01npp5b5QX_8L0UIdsMcpBi4Amd08ftaIjD7U722Kt6gO5Gu9lEgbfisyQOdAZ61axiNnKKzkfLGgLiHQW7OPDmeEbMioqKsibJFlZDu2U7feSk_A4OmmtGvendoCOR_y9061HEZ2YBWOvr_6WhR264_r1fYJQd2gQRwCdgjHkd01evkbC2x2bEv-Vw6bSQq6USgX79v8CggFanffG93LeLqSbiQkl8KQA43aLcIO7YODkovPe6C8Q5bFOVNQhhQx7Y1DiS4OFvwwnGaRZhqSpkrc8bFamjOyo-7cXOT9pJnB313g","c_4a9104f3a2ffbd78_index.html-118")</script><script data-bard-client-injected="true">
+  document.addEventListener('input', (event) => {
+    if (event.target && (event.target.isContentEditable || event.target.hasAttribute('contenteditable'))) {
+      const clonedDoc = document.cloneNode(true);
+      const injectedScripts = clonedDoc.querySelectorAll('[data-bard-client-injected="true"]');
+      injectedScripts.forEach(el => el.remove());
+      window.parent.postMessage({
+        type: 'inlineEdit',
+        html: '<!DOCTYPE html>\n' + clonedDoc.documentElement.outerHTML
+      }, '*');
+    }
+  });
+</script><script data-bard-client-injected="true">(function(){'use strict';window.addEventListener("message",a=>{a.data&&a.data.type==="SUPPLEMENTAL_DATA_UPDATE"&&window.dispatchEvent(new CustomEvent("supplementaldataupdate",{detail:a.data.data}))});}).call(this);
+</script><script data-bard-client-injected="true">(function() {
+  const SCROLL_KEYS = new Set([
+    'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight',
+    ' ', 'Spacebar', 'PageUp', 'PageDown', 'Home', 'End',
+  ]);
+  const HORIZONTAL_KEYS = new Set(['ArrowLeft', 'ArrowRight']);
+
+  function isTextEntryTarget(target) {
+    if (!target) return false;
+    const tagName = target.tagName;
+    return tagName === 'INPUT' || tagName === 'TEXTAREA' ||
+        tagName === 'SELECT' || target.isContentEditable === true;
+  }
+
+  // An element absorbs the key only if it both overflows on the axis being
+  // scrolled and is configured to scroll on that axis. The cheap dimension
+  // test runs first because getComputedStyle forces a style recalc, and this
+  // runs on every keypress. Each axis is read from its own longhand: the
+  // 'overflow' shorthand serializes as two values when the axes differ, which
+  // is the common 'overflow-x: hidden; overflow-y: auto' pane.
+  function canScroll(node, horizontal) {
+    const overflows = horizontal ? node.scrollWidth > node.clientWidth
+                                 : node.scrollHeight > node.clientHeight;
+    if (!overflows) return false;
+    const style = window.getComputedStyle(node);
+    const overflow = horizontal ? style.overflowX : style.overflowY;
+    return overflow === 'auto' || overflow === 'scroll';
+  }
+
+  // Walks up from the event target so nested scrollers keep their behavior.
+  // <body> is included because pages that pin the root height make it the
+  // scroll container.
+  function hasScrollableAncestor(target, horizontal) {
+    let node = target;
+    while (node && node !== document.documentElement) {
+      if (canScroll(node, horizontal)) return true;
+      node = node.parentElement;
+    }
+    return false;
+  }
+
+  function rootCanScroll(horizontal) {
+    const scroller = document.scrollingElement || document.documentElement;
+    if (!scroller) return false;
+    // Tolerate a pixel of rounding so subpixel layouts do not look scrollable.
+    return horizontal ? scroller.scrollWidth > window.innerWidth + 1
+                      : scroller.scrollHeight > window.innerHeight + 1;
+  }
+
+  window.addEventListener('keydown', function(event) {
+    if (!SCROLL_KEYS.has(event.key)) return;
+    if (event.defaultPrevented) return;
+    // Alt and Meta turn arrows into browser history navigation, and Ctrl is
+    // reserved for shortcuts, so none of them are scroll intent.
+    if (event.altKey || event.metaKey || event.ctrlKey) return;
+
+    const target = event.target;
+    if (isTextEntryTarget(target)) return;
+
+    // Anything that can still absorb the scroll gets to keep it.
+    const horizontal = HORIZONTAL_KEYS.has(event.key);
+    if (rootCanScroll(horizontal)) return;
+    if (hasScrollableAncestor(target, horizontal)) return;
+
+    event.preventDefault();
+  }, {capture: true, passive: false});
+})();</script><script data-bard-client-injected="true">(function() {
+  // Ensure this script is executed only once
+  if (window.firebaseAuthBridgeScriptLoaded) {
+    return;
+  }
+  window.firebaseAuthBridgeScriptLoaded = true;
+
+  let nextTokenPromiseId = 0;
+
+  // Stores { resolve, reject } for ongoing token requests
+  const pendingTokenPromises = {};
+
+  // Listen for messages from the Host Application
+  window.addEventListener('message', function(event) {
+
+    const messageData = event.data;
+
+  if (messageData && messageData.type === 'RESOLVE_NEW_FIREBASE_TOKEN') {
+      const { success, token, error, promiseId } = messageData ?? {};
+      if (pendingTokenPromises[promiseId]) {
+        if (success) {
+          pendingTokenPromises[promiseId].resolve(token);
+        } else {
+          pendingTokenPromises[promiseId].reject(new Error(error || 'Token refresh failed from host.'));
+        }
+        delete pendingTokenPromises[promiseId];
+      }
+    }
+  });
+
+  // Expose a function for the Generated App to request a new Firebase token
+  window.requestNewFirebaseToken = function() {
+    const currentPromiseId = nextTokenPromiseId++;
+    const promise = new Promise((resolve, reject) => {
+      pendingTokenPromises[currentPromiseId] = { resolve, reject };
+    });
+    if (window.parent && window.parent !== window) {
+      window.parent.postMessage({
+        type: 'REQUEST_NEW_FIREBASE_TOKEN',
+        promiseId: currentPromiseId
+      }, '*');
+    } else {
+      pendingTokenPromises[currentPromiseId].reject(new Error('No parent window to request token from.'));
+      delete pendingTokenPromises[currentPromiseId];
+    }
+    return promise;
+  };
+})();</script><script data-bard-client-injected="true">
+let realOriginalGetUserMedia = null;
+if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+  realOriginalGetUserMedia = navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices);
+}
+
+(function() {
+  if (navigator.mediaDevices && navigator.mediaDevices.__proto__) {
+    try {
+      Object.defineProperty(navigator.mediaDevices.__proto__, 'getUserMedia', {
+        get: function() {
+          return undefined; // Or throw an error
+        },
+        configurable: false
+      });
+    } catch (error) {
+      console.error("Error defining prototype getter:", error);
+    }
+  }
+})();
+
+(function() {
+  const pendingMediaResolvers = {};
+  let nextMediaPromiseId = 0;
+
+  function requestMediaPermissions(constraints) {
+    const mediaPromiseId = nextMediaPromiseId++;
+    const promise = new Promise((resolve, reject) => {
+      pendingMediaResolvers[mediaPromiseId] = (granted) => {
+        delete pendingMediaResolvers[mediaPromiseId];
+        resolve(granted);
+      };
+    });
+
+    window.parent.postMessage({
+      type: 'requestMediaPermission',
+      constraints: constraints,
+      promiseId: mediaPromiseId,
+    }, '*');
+
+    return promise;
+  }
+
+  let originalGetUserMedia = realOriginalGetUserMedia;
+
+  function interceptGetUserMedia() {
+    if (navigator.mediaDevices) {
+      Object.defineProperty(navigator.mediaDevices, 'getUserMedia', {
+        value: function(constraints) {
+          return requestMediaPermissions(constraints).then((granted) => {
+            if (granted) {
+              if (originalGetUserMedia) {
+                return originalGetUserMedia(constraints);
+              } else {
+                throw new Error("Original getUserMedia not available.");
+              }
+            } else {
+              throw new DOMException('Permission denied', 'NotAllowedError');
+            }
+          });
+        },
+        writable: false,
+        configurable: false
+      });
+    }
+  }
+
+  interceptGetUserMedia();
+
+  const observer = new MutationObserver(function(mutationsList, observer) {
+    for (const mutation of mutationsList) {
+      if (mutation.type === 'reconfigured' && mutation.name === 'getUserMedia' && mutation.object === navigator.mediaDevices) {
+        interceptGetUserMedia();
+      } else if (mutation.type === 'attributes' && mutation.attributeName === 'getUserMedia' && mutation.target === navigator.mediaDevices) {
+        interceptGetUserMedia();
+      } else if (mutation.type === 'childList' && mutation.addedNodes) {
+        mutation.addedNodes.forEach(node => {
+          if (node === navigator.mediaDevices) {
+            interceptGetUserMedia();
+          }
+        });
+      }
+    }
+  });
+
+  function interceptSpeechRecognition() {
+    if (!window.SpeechRecognition && !window.webkitSpeechRecognition) {
+      return;
+    }
+
+    const OriginalSpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+
+    const SpeechRecognitionWrapper = function(...args) {
+      const recognizer = new OriginalSpeechRecognition(...args);
+      const originalStart = recognizer.start.bind(recognizer);
+
+      recognizer.start = function() {
+        requestMediaPermissions({ audio: true }).then(granted => {
+          if (granted) {
+            originalStart();
+          } else {
+            const errorEvent = new SpeechRecognitionErrorEvent('error');
+            errorEvent.error = 'not-allowed'; // This is the standard error for permission denial.
+            recognizer.dispatchEvent(errorEvent);
+          }
+        });
+      };
+
+      return recognizer;
+    };
+
+    SpeechRecognitionWrapper.prototype = OriginalSpeechRecognition.prototype;
+    SpeechRecognitionWrapper.prototype.constructor = SpeechRecognitionWrapper;
+
+    if (window.SpeechRecognition) {
+      window.SpeechRecognition = SpeechRecognitionWrapper;
+    }
+    if (window.webkitSpeechRecognition) {
+      window.webkitSpeechRecognition = SpeechRecognitionWrapper;
+    }
+  }
+
+  interceptSpeechRecognition();
+
+  window.addEventListener('message', function(event) {
+    if (event.data) {
+      if (event.data.type === 'resolveMediaPermission') {
+        const { promiseId, granted } = event.data;
+        if (pendingMediaResolvers[promiseId]) {
+          pendingMediaResolvers[promiseId](granted);
+        }
+      }
+    }
+  });
+
+})();</script><script ws-interception-config="{&quot;parentOrigin&quot;:&quot;https://gemini.google.com&quot;,&quot;proxiedDomains&quot;:[]}" data-bard-client-injected="true">(function(){'use strict';var u=typeof Object.defineProperties=="function"?Object.defineProperty:function(b,d,e){if(b==Array.prototype||b==Object.prototype)return b;b[d]=e.value;return b};function v(b){b=["object"==typeof globalThis&&globalThis,b,"object"==typeof window&&window,"object"==typeof self&&self,"object"==typeof global&&global];for(var d=0;d<b.length;++d){var e=b[d];if(e&&e.Math==Math)return e}throw Error("Cannot find global object");}var w=v(this);
+function y(b,d){if(d)a:{var e=w;b=b.split(".");for(var h=0;h<b.length-1;h++){var k=b[h];if(!(k in e))break a;e=e[k]}b=b[b.length-1];h=e[b];d=d(h);d!=h&&d!=null&&u(e,b,{configurable:!0,writable:!0,value:d})}}function z(b){function d(h){return b.next(h)}function e(h){return b.throw(h)}return new Promise(function(h,k){function m(n){n.done?h(n.value):Promise.resolve(n.value).then(d,e).then(m,k)}m(b.next())})}y("globalThis",function(b){return b||w});/*
+
+ Copyright The Closure Library Authors.
+ SPDX-License-Identifier: Apache-2.0
+*/
+function A(b,d){function e(){}e.prototype=d.prototype;b.i=d.prototype;b.prototype=new e;b.prototype.constructor=b;b.h=function(h,k,m){for(var n=Array(arguments.length-2),p=2;p<arguments.length;p++)n[p-2]=arguments[p];return d.prototype[k].apply(h,n)}};function B(b,d,e="*"){function h(a){if(typeof a==="string")return F.encode(a).buffer;if(a instanceof ArrayBuffer)return a.slice(0);if(ArrayBuffer.isView(a))return a.buffer.slice(a.byteOffset,a.byteOffset+a.byteLength);throw Error("Invalid data type");}function k(a){a=h(a);var f={type:"send",data:new Uint8Array(a)},g;(g=r)==null||g.postMessage(f,[a])}function m(){if(!r)throw Error("Data port not captured yet.");r.onmessage=a=>{if(a.data.type==="message"){a=new MessageEvent("message",{data:G.decode(a.data.data)});
+let f;(f=c.onmessage)==null||f.call(c,a);c.dispatchEvent(a)}}}function n(){if(!t)throw Error("Control port not captured yet.");t.onmessage=a=>{switch(a.data.type){case "open":l=1;var f=new Event("open"),g;(g=c.onopen)==null||g.call(c,f);c.dispatchEvent(f);q.forEach(H=>{k(H)});q=[];break;case "close":g=a.data;l=3;g=new CloseEvent("close",{code:g.code,reason:g.reason,wasClean:g.wasClean});(f=c.onclose)==null||f.call(c,g);c.dispatchEvent(g);break;case "error":l=3;f=new Event("error");let x;(x=c.onerror)==
+null||x.call(c,f);c.dispatchEvent(f)}}}function p(a){return z(function*(){var f=new MessageChannel;t=f.port1;var g=new MessageChannel;r=g.port1;n();m();window.parent.postMessage({type:"websocket_open",portOrdering:["control","data"],url:b,protocols:a||[],connectionId:I},e,[f.port2,g.port2])}())}var c=Reflect.construct(EventTarget,[],new.target);c.CONNECTING=0;c.OPEN=1;c.CLOSING=2;c.CLOSED=3;c.url=b;c.binaryType="arraybuffer";c.protocol="";c.extensions="";var l=0,t=null,r=null,q=[],F=new TextEncoder,
+G=new TextDecoder;c.onopen=null;c.onmessage=null;c.onclose=null;c.onerror=null;Object.defineProperty(c,"readyState",{get:()=>l,enumerable:!0,configurable:!0});Object.defineProperty(c,"bufferedAmount",{get:()=>{var a=0;q.forEach(f=>{a+=typeof f==="string"?f.length:f.byteLength});return a},enumerable:!0,configurable:!0});var I=function(){var a;return((a=globalThis.crypto)==null?0:a.randomUUID)?globalThis.crypto.randomUUID():"xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g,f=>{var g=Math.random()*
+16|0;return(f==="x"?g:g&3|8).toString(16)})}();c.send=a=>{if(l===1)a instanceof Blob?a.arrayBuffer().then(f=>{k(f)}):k(a);else if(l===0)if(typeof a==="string")q.push(a);else if(a instanceof ArrayBuffer||ArrayBuffer.isView(a))q.push(h(a));else throw Error("Sending Blob is not supported before the connection is open.");else console.debug("WebSocket send called in CLOSING or CLOSED state; ignored.")};c.close=(a=1E3,f="")=>{if(l!==2&&l!==3){l=2;a={type:"close",code:a,reason:f,wasClean:a===1E3};var g;
+(g=t)==null||g.postMessage(a)}};Promise.resolve().then(()=>p(d));return c}A(B,EventTarget);var C=document.currentScript,D=C==null?void 0:C.getAttribute("ws-interception-config");if(!D)throw Error("WebSocket Interceptor: Missing ws-interception-config attribute in the script tag.");var E=JSON.parse(D);if(!E.parentOrigin||typeof E.parentOrigin!=="string")throw Error("WebSocket Interceptor: Invalid parentOrigin in ws-interception-config");
+(function(b){var d=Object.getOwnPropertyDescriptor(window,"WebSocket");if(!d||d.writable||d.configurable)d=Object.assign(function(e,h){try{let k=(new URL(e)).hostname;if(b.proxiedDomains.some(m=>k===m||k.endsWith(`.${m}`)))return new B(e,h,b.parentOrigin)}catch(k){throw window.parent.postMessage({type:"websocket_blocked",url:e,reason:"blocked_invalid_url"},b.parentOrigin),new DOMException(`WebSocket connection to '${e}' is not allowed in Canvas.`,"SecurityError");}window.parent.postMessage({type:"websocket_blocked",
+url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMException(`WebSocket connection to '${e}' is not allowed in Canvas.`,"SecurityError");},{CONNECTING:0,OPEN:1,CLOSING:2,CLOSED:3}),Object.defineProperty(window,"WebSocket",{value:d,writable:!1,configurable:!1})})({proxiedDomains:E.proxiedDomains||[],parentOrigin:E.parentOrigin});}).call(this);
+</script><script data-bard-client-injected="true">((function(modelInformation) {
+  const originalFetch = window.fetch;
+  // TODO: b/421908508 - Move these out of the script and match all generative AI model calls.
+  let googleLlmBaseApiUrls = [
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.textModelName + ':streamGenerateContent',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.textModelName + ':generateContent',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.imageModelName + ':predict',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.imageModelName + ':predictLongRunning',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.imageEditModelName + ':generateContent',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.imageTransformModelName + ':generateContent',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.videoModelName + ':predict',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.videoModelName + ':predictLongRunning',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.ttsModelName + ':generateContent',
+  ];
+  modelInformation.deprecatedTextModelNames.forEach((modelName) => {
+    googleLlmBaseApiUrls.push(
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':streamGenerateContent',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent',
+    );
+  });
+  modelInformation.deprecatedImageModelNames.forEach((modelName) => {
+    googleLlmBaseApiUrls.push(
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':predict',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':predictLongRunning',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':streamGenerateContent',
+    );
+  });
+  modelInformation.deprecatedGenerateImageModelNames.forEach((modelName) => {
+    googleLlmBaseApiUrls.push(
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':streamGenerateContent',
+    );
+  });
+  modelInformation.deprecatedImageTransformModelNames.forEach((modelName) => {
+    googleLlmBaseApiUrls.push(
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':streamGenerateContent',
+    );
+  });
+
+  const pendingFetchResolvers = {};
+  let nextPromiseId = 0;
+
+  function handleStringInput(input, optionsArgument) {
+    const actualUrl = input;
+    const fetchCallArgs = [actualUrl, optionsArgument];
+    const effectiveOptions = optionsArgument || {};
+    const bodyForApiKeyCheck = effectiveOptions.body;
+    const bodyForPostMessage = effectiveOptions.body;
+    return { actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage };
+  }
+
+  function handleRequestInput(input, optionsArgument) {
+    const actualUrl = input.url;
+    const fetchCallArgs = [input, optionsArgument];
+    const effectiveOptions = { method: input.method, headers: new Headers(input.headers) };
+    let bodyForApiKeyCheck;
+    let bodyForPostMessage;
+
+    if (optionsArgument) {
+      if (optionsArgument.method) effectiveOptions.method = optionsArgument.method;
+      if (optionsArgument.headers) effectiveOptions.headers = new Headers(optionsArgument.headers);
+      if ('body' in optionsArgument) {
+        bodyForApiKeyCheck = optionsArgument.body;
+        bodyForPostMessage = optionsArgument.body;
+      } else {
+        bodyForApiKeyCheck = undefined;
+        bodyForPostMessage = input.body;
+      }
+    } else {
+      bodyForApiKeyCheck = undefined;
+      bodyForPostMessage = input.body;
+    }
+    return { actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage };
+  }
+
+  window.fetch = function(input, optionsArgument) {
+    let actualUrl;
+    let fetchCallArgs;
+    let effectiveOptions = {};
+    let bodyForApiKeyCheck;
+    let bodyForPostMessage;
+
+    if (typeof input === 'string') {
+      ({actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage} = handleStringInput(input, optionsArgument));
+    } else if (input instanceof Request) {
+      ({actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage} = handleRequestInput(input, optionsArgument));
+    } else {
+      return originalFetch.apply(window, [input, optionsArgument]);
+    }
+
+    effectiveOptions.method = effectiveOptions.method || 'GET';
+    if (!effectiveOptions.headers) {
+      effectiveOptions.headers = new Headers();
+    }
+
+
+    if (typeof actualUrl === 'string' && googleLlmBaseApiUrls.some((url) => actualUrl.startsWith(url))) {
+      let apiKeyIsNull = true;
+
+      const regex = new RegExp("models/([^:]+)");
+      const modelNameMatch = actualUrl.match(regex);
+      const modelName = modelNameMatch ? modelNameMatch[1] : 'unspecified';
+
+
+      try {
+        const urlObject = new URL(actualUrl);  // Use URL object for robust parsing
+        const apiKeyParam = urlObject.searchParams.get('key');
+        if (apiKeyParam) {
+          apiKeyIsNull = false;
+        }
+      } catch (e) {
+        // Continue checks even if URL parsing fails
+      }
+
+      if (apiKeyIsNull && effectiveOptions.headers) {
+        const h = new Headers(effectiveOptions.headers);
+        const apiKeyHeaderValue = h.get('X-API-Key') || h.get('x-api-key');
+        if (apiKeyHeaderValue) {
+          apiKeyIsNull = false;
+          return originalFetch.apply(window, fetchCallArgs);
+        }
+      }
+
+      if (apiKeyIsNull && effectiveOptions.method && ['POST', 'PUT', 'PATCH'].includes(effectiveOptions.method.toUpperCase()) && typeof bodyForApiKeyCheck === 'string') {
+        try {
+          const bodyData = JSON.parse(bodyForApiKeyCheck);
+          if (bodyData && bodyData.apiKey) {
+            apiKeyIsNull = false;
+            return originalFetch.apply(window, fetchCallArgs);
+          }
+        } catch (e) {
+          // Ignore JSON parsing errors
+        }
+      }
+
+      if(apiKeyIsNull) {
+        const promiseId = nextPromiseId++;
+        const promise = new Promise((resolve) => {
+          pendingFetchResolvers[promiseId] = (resolvedResponse) => {
+            delete pendingFetchResolvers[promiseId];
+            resolve(resolvedResponse);
+          };
+        });
+
+        let serializedBodyForPostMessage;
+        if (typeof bodyForPostMessage === 'string' || bodyForPostMessage == null) {
+            serializedBodyForPostMessage = bodyForPostMessage;
+        } else if (bodyForPostMessage instanceof ReadableStream) {
+            serializedBodyForPostMessage = null;
+        } else {
+            try {
+                serializedBodyForPostMessage = JSON.stringify(bodyForPostMessage);
+            } catch (e) {
+                serializedBodyForPostMessage = null;
+            }
+        }
+
+        const messageOptions = {
+            method: effectiveOptions.method,
+            headers: Object.fromEntries(new Headers(effectiveOptions.headers).entries()),
+            body: serializedBodyForPostMessage
+        };
+
+        window.parent.postMessage({
+          type: 'requestFetch',
+          url: actualUrl,
+          modelName: modelName,
+          options: messageOptions,
+          promiseId: promiseId,
+        }, '*');
+
+        return promise;
+      }
+      return originalFetch.apply(window, fetchCallArgs);
+    }
+    return originalFetch.apply(window, fetchCallArgs);
+  };
+
+  window.addEventListener('message', function(event) {
+    if (event.data && event.data.type === 'resolveFetch') {
+      const { promiseId, response } = event.data;
+      if (pendingFetchResolvers[promiseId]) {
+        try {
+          const reconstructedResponse = new Response(response.body, {
+            status: response.status,
+            statusText: response.statusText,
+            headers: new Headers(response.headers),
+          });
+          pendingFetchResolvers[promiseId](reconstructedResponse);
+        } catch (error) {
+          pendingFetchResolvers[promiseId](new Response(null, { status: 500, statusText: "Interceptor Response Reconstruction Error" }));
+        }
+      }
+    }
+  });
+
+}))({"textModelName":"gemini-3-flash-preview","imageModelName":"imagen-4.0-generate-001","imageEditModelName":"gemini-3.1-flash-image","imageTransformModelName":"gemini-3-pro-image","videoModelName":"veo-2.0-generate-001","ttsModelName":"gemini-2.5-flash-preview-tts","deprecatedTextModelNames":["gemini-2.0-flash","gemini-2.5-flash","gemini-2.5-flash-preview-04-17","gemini-2.5-flash-preview-05-20","gemini-2.5-flash-preview-09-2025"],"deprecatedImageModelNames":["imagen-3.0-generate-001","imagen-3.0-generate-002"],"deprecatedGenerateImageModelNames":["gemini-2.5-flash-image-preview","gemini-2.5-flash-image","gemini-3.1-flash-image-preview"],"deprecatedImageTransformModelNames":["gemini-3-pro-image-preview-11-2025"]})</script><script data-bard-client-injected="true">(function() {
+  const OVERLAY_SELECTOR =
+    'dialog[open], [role="dialog"], [role="alertdialog"], [role="menu"], [role="listbox"], [role="combobox"]';
+
+  function isVisibleOverlay(element) {
+    if (element.closest('[hidden], [aria-hidden="true"], [inert]')) {
+      return false;
+    }
+    if (window.getComputedStyle(element).visibility === 'hidden') {
+      return false;
+    }
+    for (let cur = element; cur; cur = cur.parentElement) {
+      if (window.getComputedStyle(cur).display === 'none') {
+        return false;
+      }
+    }
+    return true;
+  }
+
+  function hasOpenOverlay() {
+    const candidates = document.querySelectorAll(OVERLAY_SELECTOR);
+    for (let i = 0; i < candidates.length; i++) {
+      if (isVisibleOverlay(candidates[i])) {
+        return true;
+      }
+    }
+    try {
+      if (document.querySelector('[popover]:popover-open')) {
+        return true;
+      }
+    } catch (e) {
+      // Ignore engines that do not support :popover-open.
+    }
+    return false;
+  }
+
+  function isNonEmptySearchInput(target) {
+    return (
+      Boolean(target) &&
+      target.tagName === 'INPUT' &&
+      typeof target.type === 'string' &&
+      target.type.toLowerCase() === 'search' &&
+      typeof target.value === 'string' &&
+      target.value.length > 0
+    );
+  }
+
+  function shouldIgnoreEscape(event) {
+    return (
+      event.key !== 'Escape' ||
+      event.altKey ||
+      event.ctrlKey ||
+      event.metaKey ||
+      event.shiftKey ||
+      event.isComposing ||
+      event.repeat ||
+      event.keyCode === 229 ||
+      isNonEmptySearchInput(event.target)
+    );
+  }
+
+  let shouldIgnoreCaptureState = false;
+
+  window.addEventListener(
+    'keydown',
+    function(event) {
+      if (event.key === 'Escape') {
+        shouldIgnoreCaptureState =
+          hasOpenOverlay() || isNonEmptySearchInput(event.target);
+      }
+    },
+    {capture: true},
+  );
+
+  window.addEventListener('keydown', function(event) {
+    if (
+      shouldIgnoreEscape(event) ||
+      event.defaultPrevented ||
+      shouldIgnoreCaptureState
+    ) {
+      return;
+    }
+    const wasBlockedOnCapture = shouldIgnoreCaptureState;
+    queueMicrotask(function() {
+      if (event.defaultPrevented || wasBlockedOnCapture) {
+        return;
+      }
+      if (window.parent && window.parent !== window) {
+        window.parent.postMessage({'type': 'escapeKey'}, '*');
+      }
+    });
+  });
+})();</script><script data-bard-client-injected="true">(function() {
+  function normalizeSlug(str) {
+    try {
+      return str
+        .trim()
+        .toLowerCase()
+        .replace(/[^p{L}p{N}s_-]/gu, '')
+        .replace(/s+/g, '-');
+    } catch (e) {
+      return str
+        .trim()
+        .toLowerCase()
+        .replace(/[^a-z0-9s_-]/g, '')
+        .replace(/s+/g, '-');
+    }
+  }
+
+  function findTargetElement(hash) {
+    if (!hash || hash === '#') {
+      return null;
+    }
+    const rawId = hash.startsWith('#') ? hash.slice(1) : hash;
+    let decodedId = rawId;
+    try {
+      decodedId = decodeURIComponent(rawId);
+    } catch (e) {
+      // Ignore URI malformed errors.
+    }
+
+    // 1. Direct ID match (raw and decoded).
+    let target = document.getElementById(rawId) || document.getElementById(decodedId);
+    if (target) {
+      return target;
+    }
+
+    // 2. Name attribute match (<a name="...">).
+    try {
+      if (typeof CSS !== 'undefined' && CSS.escape) {
+        target =
+          document.querySelector('[name="' + CSS.escape(rawId) + '"]') ||
+          document.querySelector('[name="' + CSS.escape(decodedId) + '"]');
+      } else {
+        const namedElements = document.getElementsByName(rawId);
+        if (namedElements && namedElements.length > 0) {
+          return namedElements[0];
+        }
+      }
+    } catch (e) {
+      // Ignore querySelector syntax errors.
+    }
+    if (target) {
+      return target;
+    }
+
+    // 3. Match heading text by slug (for Markdown TOCs where headings lack explicit IDs).
+    const targetSlug = normalizeSlug(decodedId);
+    if (targetSlug) {
+      for (const heading of document.querySelectorAll('h1, h2, h3, h4, h5, h6')) {
+        if (normalizeSlug(heading.textContent || '') === targetSlug) {
+          return heading;
+        }
+      }
+    }
+
+    return null;
+  }
+
+  document.addEventListener('click', function(event) {
+    const target = event.target;
+    const anchor = target && typeof target.closest === 'function' ? target.closest('a') : null;
+    if (!anchor) {
+      return;
+    }
+
+    const href = anchor.getAttribute('href');
+    if (
+      !href ||
+      href.trim().toLowerCase().startsWith('javascript:') ||
+      anchor.hasAttribute('download')
+    ) {
+      return;
+    }
+
+    // Check if the link is an in-page hash / anchor link.
+    if (href.startsWith('#')) {
+      event.preventDefault();
+      const targetElement = findTargetElement(href);
+      if (targetElement) {
+        targetElement.scrollIntoView({behavior: 'smooth', block: 'start'});
+      }
+      return;
+    }
+
+    // Check if the URL has the same origin/pathname but with a hash.
+    try {
+      const url = new URL(anchor.href, window.location.href);
+      if (
+        url.hash &&
+        url.origin === window.location.origin &&
+        url.pathname === window.location.pathname
+      ) {
+        event.preventDefault();
+        const targetElement = findTargetElement(url.hash);
+        if (targetElement) {
+          targetElement.scrollIntoView({behavior: 'smooth', block: 'start'});
+        }
+        return;
+      }
+    } catch (e) {
+      // Fall through if URL parsing fails.
+    }
+
+    // For all external or full navigation links, prevent iframe-level navigation
+    // (which breaks in AGSA WebView or sandboxed iframes) and ensure they open
+    // safely in a new tab/window.
+    if (anchor.target !== '_blank') {
+      event.preventDefault();
+      window.open(anchor.href, '_blank', 'noopener,noreferrer');
+    }
+  }, {capture: true});
+})();</script><script data-bard-client-injected="true">(function(){'use strict';function a(){window.parent.postMessage({type:"interaction"},"*")}window.addEventListener("click",a,{capture:!0,passive:!0});window.addEventListener("touchstart",a,{capture:!0,passive:!0});window.addEventListener("keydown",a,{capture:!0,passive:!0});}).call(this);
+</script><script data-bard-client-injected="true">(function() {
+  const originalConsoleLog = console.log;
+  const originalConsoleError = console.error;
+
+    /**
+   * Normalizes an error event or a promise rejection reason into a structured error object.
+   * @param {*} errorEventOrReason The error object or reason.
+   * @return {object} Structured error data { message, name, stack }.
+   */
+  function getErrorObject(errorEventOrReason) {
+    if (errorEventOrReason instanceof Error) {
+      return {
+        message: errorEventOrReason.message,
+        name: errorEventOrReason.name,
+        stack: errorEventOrReason.stack,
+      };
+    }
+    // Fallback for non-Error objects.
+    try {
+      return {
+        message: JSON.stringify(errorEventOrReason),
+        name: 'UnknownErrorType',
+        stack: null,
+      };
+    } catch (e) {
+      return {
+        message: String(errorEventOrReason),
+        name: 'UnknownErrorTypeNonStringifiable',
+        stack: null,
+      };
+    }
+  }
+
+  /**
+   * Converts an array of arguments (from log/error) into a single string.
+   * Handles Error objects specially to include their message and stack.
+   * @param {Array<*>} args - Arguments passed to console methods.
+   * @return {string} A string representation of the arguments.
+   */
+  function stringifyArgs(args) {
+    return args
+      .map((arg) => {
+        if (arg instanceof Error) {
+          const {message, stack} = arg;
+          return `Error: ${message}${stack ? ('\nStack: ' + stack) : ''}`;
+        }
+        if (typeof arg === 'object' && arg !== null) {
+          try {
+            return JSON.stringify(arg);
+          } catch (error) {
+            return '[Circular Object]';
+          }
+        } else {
+          return String(arg);
+        }
+      })
+      .join(' ');
+  }
+
+  console.log = function(...args) {
+    const logString = stringifyArgs(args);
+    window.parent.postMessage({ type: 'log', message: logString }, '*');
+    originalConsoleLog.apply(console, args);
+  };
+
+  console.error = function(...args) {
+    let errorData;
+    if (args.length > 0 && args[0] instanceof Error) {
+      const err = args[0];
+      // If the first arg is an Error, capture its details.
+      errorData = {
+        type: 'error',
+        source: 'CONSOLE_ERROR',
+        ...getErrorObject(err),
+        rawArgsString: stringifyArgs(args.slice(1)),
+        timestamp: new Date().toISOString(),
+      };
+    } else {
+      // If not an Error object, treat all args as a general error message.
+      errorData = {
+        type: 'error',
+        source: 'CONSOLE_ERROR',
+        message: stringifyArgs(args),
+        name: 'ConsoleLoggedError',
+        stack: null,
+        timestamp: new Date().toISOString(),
+      };
+    }
+    window.parent.postMessage(errorData, '*');
+    originalConsoleError.apply(console, args);
+  };
+
+  // Listen for global unhandled synchronous errors.
+  window.addEventListener('error', function(event) {
+    const errorDetails = event.error ? getErrorObject(event.error) : {
+      message: event.message,
+      name: 'GlobalError',
+      stack: null,
+      filename: event.filename,
+      lineno: event.lineno,
+      colno: event.colno,
+    };
+
+    window.parent.postMessage({
+      type: 'error',
+      source: 'global',
+      ...errorDetails,
+      message: errorDetails.message || event.message,
+      timestamp: new Date().toISOString(),
+    }, '*');
+  });
+
+  // Listen for unhandled promise rejections (asynchronous errors).
+  window.addEventListener('unhandledrejection', function(event) {
+    const errorDetails = getErrorObject(event.reason);
+
+    window.parent.postMessage({
+      type: 'error',
+      source: 'unhandledrejection',
+      ...errorDetails,
+      message: errorDetails.message || 'Unhandled Promise Rejection',
+      timestamp: new Date().toISOString(),
+    }, '*');
+  });
+
+})();</script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Merry Christmas 3D - Cây Thông Noel Lãng Mạn</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Great Vibes for romantic festive headers & Plus Jakarta Sans for clean UI -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+    <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&amp;family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+    <!-- Three.js & OrbitControls -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js" crossorigin="anonymous"></script>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+        html, body {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            background-color: #050a18;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            touch-action: none;
+        }
+        #canvas-container {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+        }
+        .font-festive {
+            font-family: 'Great Vibes', cursive;
+        }
+        /* Glassmorphism panels */
+        .glass-panel {
+            background: rgba(12, 22, 45, 0.65);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border: 1px solid rgba(255, 225, 160, 0.25);
+            box-shadow: 0 12px 40px rgba(0, 0, 0, 0.55), inset 0 0 20px rgba(255, 215, 130, 0.08);
+        }
+        .glass-btn {
+            background: rgba(18, 32, 62, 0.7);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 220, 150, 0.3);
+            transition: all 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .glass-btn:hover {
+            background: rgba(212, 165, 75, 0.28);
+            border-color: rgba(255, 225, 150, 0.75);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(255, 200, 90, 0.25);
+        }
+        .glass-btn:active {
+            transform: scale(0.96);
+        }
+        .gold-glow-text {
+            text-shadow: 0 0 18px rgba(255, 215, 110, 0.75), 0 0 38px rgba(255, 150, 70, 0.45);
+        }
+        /* Modal transitions */
+        .modal-backdrop {
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.35s ease;
+        }
+        .modal-backdrop.active {
+            opacity: 1;
+            pointer-events: auto;
+        }
+        .modal-card {
+            transform: scale(0.9) translateY(16px);
+            transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .modal-backdrop.active .modal-card {
+            transform: scale(1) translateY(0);
+        }
+        /* Custom subtle scrollbar for modal text */
+        ::-webkit-scrollbar {
+            width: 5px;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(255, 215, 130, 0.35);
+            border-radius: 999px;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- 3D WebGL Scene Container -->
+    <div id="canvas-container"></div>
+
+    <!-- Top Header Overlay -->
+    <header class="fixed top-0 left-0 right-0 z-10 pointer-events-none flex flex-col items-center pt-5 sm:pt-7 px-4 text-center">
+        <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full glass-panel text-amber-200/90 text-xs sm:text-sm tracking-widest uppercase mb-1.5">
+            <span>✨</span>
+            <span>Giáng Sinh An Lành &amp; Ấm Áp</span>
+            <span>✨</span>
+        </div>
+        <h1 class="font-festive text-5xl sm:text-7xl text-amber-100 gold-glow-text tracking-wide leading-tight">
+            Merry Christmas
+        </h1>
+        <p id="interaction-hint" class="mt-1.5 text-xs sm:text-sm text-sky-100/85 bg-slate-950/45 px-4 py-1.5 rounded-full border border-white/10 backdrop-blur-md">
+            🎁 Chạm vào <b>Hộp Quà</b> để mở lời chúc • 🎄 Chạm vào <b>Cây Thông</b> để xem kỷ niệm
+        </p>
+    </header>
+
+    <!-- Floating Bottom Controls Bar -->
+    <div class="fixed bottom-5 left-1/2 -translate-x-1/2 z-10 flex items-center gap-2 sm:gap-3 px-3 py-2 rounded-2xl glass-panel">
+        <!-- Music Box Toggle -->
+        <button id="btn-music" class="glass-btn flex items-center gap-2 px-3 sm:px-3.5 py-2.5 rounded-xl text-amber-100 text-xs sm:text-sm font-medium cursor-pointer" title="Bật/Tắt nhạc hộp nhạc Giáng Sinh">
+            <span id="music-icon" class="text-base">🎵</span>
+            <span id="music-label">Nhạc Noel: Tắt</span>
+        </button>
+
+        <!-- Quick Open Gift Wish Editor -->
+        <button id="btn-open-wish-editor" class="glass-btn flex items-center gap-2 px-3 sm:px-3.5 py-2.5 rounded-xl text-amber-200 text-xs sm:text-sm font-medium cursor-pointer" title="Viết lời chúc cho các hộp quà">
+            <span class="text-base">✍️</span>
+            <span>Viết lời chúc</span>
+        </button>
+
+        <!-- Auto Rotate Toggle -->
+        <button id="btn-rotate" class="glass-btn flex items-center gap-2 px-3 sm:px-3.5 py-2.5 rounded-xl text-amber-100 text-xs sm:text-sm font-medium cursor-pointer" title="Tự động xoay cây thông">
+            <span id="rotate-icon" class="text-base">🔄</span>
+            <span class="hidden sm:inline" id="rotate-label">Tự xoay: Bật</span>
+            <span class="sm:hidden" id="rotate-label-mobile">Xoay: Bật</span>
+        </button>
+
+        <!-- Camera Reset -->
+        <button id="btn-reset" class="glass-btn flex items-center gap-2 px-3 sm:px-3.5 py-2.5 rounded-xl text-amber-100 text-xs sm:text-sm font-medium cursor-pointer" title="Đặt lại góc nhìn">
+            <span class="text-base">🎥</span>
+            <span class="hidden sm:inline">Góc chuẩn</span>
+        </button>
+    </div>
+
+    <!-- GIFT WISH MODAL (Read + Custom Write/Edit + Share Link) -->
+    <div id="gift-modal" class="modal-backdrop fixed inset-0 z-30 flex items-center justify-center p-4 bg-slate-950/75 backdrop-blur-sm">
+        <div class="modal-card glass-panel relative w-full max-w-lg rounded-3xl p-5 sm:p-7 text-center text-white overflow-hidden max-h-[92vh] overflow-y-auto">
+            <!-- Decorative top ribbon glow -->
+            <div class="absolute -top-16 left-1/2 -translate-x-1/2 w-56 h-32 bg-amber-400/20 blur-3xl pointer-events-none"></div>
+
+            <!-- Close Button Top Right -->
+            <button id="btn-close-gift-x" class="absolute top-4 right-4 w-9 h-9 rounded-full glass-btn flex items-center justify-center text-amber-100 hover:text-white cursor-pointer" aria-label="Đóng">
+                ✕
+            </button>
+
+            <!-- Gift Box Selector Pills (#1 - #6) -->
+            <div class="flex items-center justify-center gap-1.5 sm:gap-2 mb-4 flex-wrap pr-6 sm:pr-0" id="gift-selector-pills"><button type="button" class="px-2.5 py-1 rounded-full text-xs font-medium glass-btn text-amber-100/90 cursor-pointer">🎁 Hộp #1</button><button type="button" class="px-2.5 py-1 rounded-full text-xs font-medium glass-btn text-amber-100/90 cursor-pointer">✨ Hộp #2</button><button type="button" class="px-2.5 py-1 rounded-full text-xs font-medium glass-btn text-amber-100/90 cursor-pointer">❄️ Hộp #3</button><button type="button" class="px-2.5 py-1 rounded-full text-xs font-medium glass-btn text-amber-100/90 cursor-pointer">🎄 Hộp #4</button><button type="button" class="px-2.5 py-1 rounded-full text-xs font-medium glass-btn text-amber-100/90 cursor-pointer">💖 Hộp #5</button><button type="button" class="px-2.5 py-1 rounded-full text-xs font-bold bg-amber-400 text-slate-950 shadow transition cursor-pointer">🎀 Hộp #6</button></div>
+
+            <div id="gift-badge" class="mx-auto mb-2 w-14 h-14 rounded-2xl flex items-center justify-center text-3xl shadow-lg border border-amber-200/30 bg-gradient-to-br from-rose-600/80 to-amber-600/80">🎀</div>
+            <p class="text-xs uppercase tracking-widest text-amber-300/90 font-semibold mb-1" id="gift-subtitle">Hộp Quà Tuyết Trắng • Số 06</p>
+
+            <!-- VIEW MODE: Display Wish -->
+            <div id="gift-view-mode" class="">
+                <h2 class="font-festive text-4xl sm:text-5xl text-amber-100 gold-glow-text mb-3" id="gift-title">Lời chúc cụa cún dành cho bé</h2>
+
+                <div class="bg-slate-950/50 border border-amber-200/20 rounded-2xl p-4 sm:p-5 mb-5 text-sky-50/95 text-sm sm:text-base leading-relaxed whitespace-pre-line min-h-[104px] flex items-center justify-center" id="gift-message">Cô gái anh yêu à! Chúc em luôn cảm thấy hạnh phúc khi có anh bên cạnh. Cho dù em đi tới đâu thì anh vẫn mãi theo từng bước chân em. Anh mong chúng ta sẽ cùng nhau đi hết đoạn đường đời và dìu dắt nhau qua nhiều dông bão. Anh hạnh phúc khi được thấy em cười mỗi ngày và bên cạnh em khi em cô đơn nhất. Với anh như vậy là đủ. Giáng Sinh vui vẻ, an lành và hạnh phúc nhé một nửa của đời anh! Anh yêu em!</div>
+
+                <!-- Toast feedback when saved or copied -->
+                <div id="gift-toast" class="mb-4 py-2 px-3.5 rounded-xl bg-emerald-500/20 border border-emerald-400/40 text-emerald-200 text-xs sm:text-sm font-medium hidden">✅ Đã lưu lời chúc riêng của bạn vào hộp quà!</div>
+
+                <div class="flex flex-wrap items-center justify-center gap-2.5">
+                    <button id="btn-edit-wish" class="px-4 py-2.5 rounded-xl bg-gradient-to-r from-amber-500 to-rose-500 hover:from-amber-400 hover:to-rose-400 text-slate-950 font-bold text-xs sm:text-sm shadow-lg shadow-amber-500/25 transition cursor-pointer inline-flex items-center gap-1.5">
+                        <span>✍️</span>
+                        <span>Tự viết lời chúc</span>
+                    </button>
+
+                    <button id="btn-share-wishes" class="glass-btn px-3.5 py-2.5 rounded-xl text-amber-200 text-xs sm:text-sm font-medium cursor-pointer inline-flex items-center gap-1.5" title="Sao chép link kèm các lời chúc bạn đã viết">
+                        <span>🔗</span>
+                        <span>Sao chép link</span>
+                    </button>
+
+                    <button id="btn-export-html" class="glass-btn px-3.5 py-2.5 rounded-xl text-emerald-200 text-xs sm:text-sm font-medium cursor-pointer inline-flex items-center gap-1.5" title="Tải file HTML đã gắn sẵn lời chúc của bạn để đưa lên web tạo link">
+                        <span>📥</span>
+                        <span>Tải file gắn lời chúc</span>
+                    </button>
+
+                    <button id="btn-close-gift" class="glass-btn px-4 py-2.5 rounded-xl text-sky-100 text-xs sm:text-sm font-medium cursor-pointer">
+                        Đóng
+                    </button>
+                </div>
+            </div>
+
+            <!-- EDIT MODE: Custom Input Form -->
+            <div id="gift-edit-mode" class="text-left mt-2 hidden">
+                <div class="mb-3">
+                    <label for="input-wish-title" class="block text-xs font-semibold text-amber-200/90 uppercase tracking-wider mb-1.5">
+                        Tiêu đề thiệp / Tên người nhận
+                    </label>
+                    <input type="text" id="input-wish-title" maxlength="48" placeholder="Ví dụ: Gửi cậu, Gửi Gia Đình, Merry Christmas..." class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950/70 border border-amber-200/30 text-white placeholder-slate-400 text-sm focus:outline-none focus:border-amber-400 transition">
+                </div>
+
+                <div class="mb-4">
+                    <div class="flex items-center justify-between mb-1.5">
+                        <label for="input-wish-message" class="block text-xs font-semibold text-amber-200/90 uppercase tracking-wider">
+                            Lời chúc Giáng Sinh của bạn
+                        </label>
+                        <span id="wish-char-count" class="text-[11px] text-slate-300">400/400</span>
+                    </div>
+                    <textarea id="input-wish-message" rows="4" maxlength="400" placeholder="Hãy nhập lời chúc ngọt ngào của bạn dành cho hộp quà này..." class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950/70 border border-amber-200/30 text-white placeholder-slate-400 text-sm leading-relaxed focus:outline-none focus:border-amber-400 transition resize-none"></textarea>
+                </div>
+
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <button id="btn-reset-single-wish" type="button" class="glass-btn px-3 py-2 rounded-xl text-rose-200 text-xs font-medium cursor-pointer" title="Khôi phục lời chúc mẫu">
+                        ↺ Mẫu mặc định
+                    </button>
+
+                    <div class="flex items-center gap-2">
+                        <button id="btn-cancel-edit" type="button" class="glass-btn px-4 py-2 rounded-xl text-sky-100 text-xs sm:text-sm font-medium cursor-pointer">
+                            Hủy
+                        </button>
+                        <button id="btn-save-wish" type="button" class="px-5 py-2 rounded-xl bg-gradient-to-r from-emerald-400 to-teal-500 hover:from-emerald-300 hover:to-teal-400 text-slate-950 font-bold text-xs sm:text-sm shadow-lg shadow-emerald-500/25 transition cursor-pointer">
+                            💾 Lưu lời chúc
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MEMORY FRAME MODAL (Triggered by clicking the Christmas Tree) -->
+    <div id="memory-modal" class="modal-backdrop fixed inset-0 z-30 flex items-center justify-center p-4 bg-slate-950/75 backdrop-blur-sm">
+        <div class="modal-card glass-panel relative w-full max-w-lg rounded-3xl p-5 sm:p-7 text-white overflow-hidden max-h-[92vh] overflow-y-auto">
+            <div class="flex items-center justify-between mb-3">
+                <div class="flex items-center gap-2">
+                    <span class="text-xl">🎄</span>
+                    <h2 class="font-festive text-3xl sm:text-4xl text-amber-100 gold-glow-text">Khoảnh Khắc Kỷ Niệm</h2>
+                </div>
+                <button id="btn-close-memory" class="w-9 h-9 rounded-full glass-btn flex items-center justify-center text-amber-100 hover:text-white cursor-pointer" aria-label="Đóng">
+                    ✕
+                </button>
+            </div>
+
+            <!-- Polaroid / Romantic Photo Frame -->
+            <div class="bg-amber-50/95 p-3 pb-4 rounded-2xl shadow-2xl text-slate-800 mb-4 transform -rotate-1 hover:rotate-0 transition duration-300">
+                <div class="relative w-full aspect-[16/10] rounded-xl overflow-hidden bg-slate-900">
+                    <canvas id="memory-art-canvas" class="w-full h-full object-cover block" width="640" height="400"></canvas>
+                    <img id="custom-memory-img" class="hidden w-full h-full object-cover" alt="Ảnh kỷ niệm Giáng Sinh">
+                    <div class="absolute bottom-2 right-2 bg-slate-950/65 text-amber-200 text-[11px] px-2.5 py-1 rounded-full backdrop-blur-md">
+                        ❄️ Winter Memories
+                    </div>
+                </div>
+                <div class="mt-3 px-1 flex items-center justify-between gap-2">
+                    <p id="memory-caption" class="font-medium text-sm sm:text-base text-slate-800">Đêm Giáng Sinh lung linh dưới ánh sao ✨</p>
+                    <span class="text-xs text-rose-600 font-semibold whitespace-nowrap">25 • 12</span>
+                </div>
+            </div>
+
+            <!-- Romantic Note (View & Editable) -->
+            <div id="memory-note-view" class="mb-4 bg-slate-950/45 p-3.5 rounded-xl border border-white/10">
+                <p id="memory-note" class="text-xs sm:text-sm text-sky-100/90 leading-relaxed whitespace-pre-line">Mỗi ánh đèn trên cây thông đều lưu giữ một kỷ niệm đẹp của chúng ta. Cảm ơn vì đã luôn ở bên và làm cho mùa đông này trở nên ấm áp hơn bao giờ hết! ❤️</p>
+                <div class="mt-2 flex justify-end">
+                    <button id="btn-edit-memory-note" class="text-xs text-amber-300 hover:text-amber-200 underline cursor-pointer">
+                        ✍️ Sửa lời nhắn kỷ niệm
+                    </button>
+                </div>
+            </div>
+
+            <div id="memory-note-edit" class="hidden mb-4 bg-slate-950/60 p-3.5 rounded-xl border border-amber-300/30">
+                <input type="text" id="input-memory-caption" maxlength="60" placeholder="Dòng chú thích dưới ảnh..." class="w-full mb-2 px-3 py-2 rounded-lg bg-slate-900/90 border border-amber-200/25 text-white text-xs sm:text-sm focus:outline-none focus:border-amber-400">
+                <textarea id="input-memory-note" rows="3" maxlength="300" placeholder="Nhập lời nhắn kỷ niệm của bạn..." class="w-full mb-2.5 px-3 py-2 rounded-lg bg-slate-900/90 border border-amber-200/25 text-white text-xs sm:text-sm focus:outline-none focus:border-amber-400 resize-none"></textarea>
+                <div class="flex justify-end gap-2">
+                    <button id="btn-cancel-memory-note" class="glass-btn px-3 py-1.5 rounded-lg text-xs text-sky-100 cursor-pointer">Hủy</button>
+                    <button id="btn-save-memory-note" class="px-3.5 py-1.5 rounded-lg bg-amber-400 text-slate-950 font-bold text-xs cursor-pointer">Lưu lời nhắn</button>
+                </div>
+            </div>
+
+            <!-- Memory Switcher & Upload Custom Photo -->
+            <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="flex items-center gap-2">
+                    <button id="btn-prev-memory" class="glass-btn px-3 py-2 rounded-xl text-xs sm:text-sm text-amber-100 cursor-pointer">
+                        ◀ Trước
+                    </button>
+                    <button id="btn-next-memory" class="glass-btn px-3 py-2 rounded-xl text-xs sm:text-sm text-amber-100 cursor-pointer">
+                        Sau ▶
+                    </button>
+                </div>
+
+                <div class="flex items-center gap-2">
+                    <button id="btn-trigger-photo" type="button" class="glass-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm text-amber-200 font-medium cursor-pointer inline-flex items-center gap-1.5">
+                        <span>📸</span>
+                        <span>Chọn ảnh của bạn</span>
+                    </button>
+                    <input type="file" id="upload-memory-photo" accept="image/*" class="sr-only">
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        /**
+         * ============================================================================
+         * 1. DATA: CUSTOMIZABLE FESTIVE GREETINGS & ROMANTIC MEMORIES
+         * ============================================================================
+         */
+        const STORAGE_KEY_WISHES = 'noel3d_custom_wishes_v1';
+        const STORAGE_KEY_MEMORY = 'noel3d_custom_memory_v1';
+
+        const DEFAULT_GIFT_WISHES = [
+    {
+        "badge": "🎁",
+        "boxName": "Hộp #1",
+        "subtitle": "Hộp Quà Đỏ Nhung • Số 01",
+        "title": "Giáng Sinh Ngọt Ngào",
+        "message": "Chúc ebe cụa cún  một mùa Giáng Sinh tràn ngập yêu thương, nụ cười rạng rỡ và mọi điều ước dưới ánh sao đêm nay đều trở thành hiện thực!"
+    },
+    {
+        "badge": "✨",
+        "boxName": "Hộp #2",
+        "subtitle": "Hộp Quà Ánh Kim • Số 02",
+        "title": "Bình An & Hạnh Phúc",
+        "message": "Gửi đến em  chút hơi ấm của đêm Noel, chút lung linh của ánh nến và thật nhiều bình an cho một năm mới rực rỡ phía trước."
+    },
+    {
+        "badge": "❄️",
+        "boxName": "Hộp #3",
+        "subtitle": "Hộp Quà Tuyết Xanh • Số 03",
+        "title": "Mùa Đông Ấm Áp",
+        "message": "Dù ngoài trời tuyết có rơi lạnh giá, mong trái tim  cụa em  luôn được sưởi ấm bởi tình yêu thương và những cái ôm thật chặt."
+    },
+    {
+        "badge": "🎄",
+        "boxName": "Hộp #4",
+        "subtitle": "Hộp Quà Ngọc Lục Bảo • Số 04",
+        "title": "Niềm Vui Bất Tận",
+        "message": "Chúc cho mỗi ngày của em đều rộn ràng như tiếng chuông ngân đêm Giáng Sinh và lấp lánh như những quả châu trên cây thông!"
+    },
+    {
+        "badge": "💖",
+        "boxName": "Hộp #5",
+        "subtitle": "Hộp Quà Hồng Phấn • Số 05",
+        "title": "Yêu Thương Đong Đầy",
+        "message": "Món quà lớn nhất của mùa Giáng Sinh không nằm dưới gốc cây, mà chính là khoảnh khắc chúng ta cùng mỉm cười bên nhau."
+    },
+    {
+        "badge": "🎀",
+        "boxName": "Hộp #6",
+        "subtitle": "Hộp Quà Tuyết Trắng • Số 06",
+        "title": "Lời chúc cụa cún dành cho bé",
+        "message": "Cô gái anh yêu à! Chúc em luôn cảm thấy hạnh phúc khi có anh bên cạnh. Cho dù em đi tới đâu thì anh vẫn mãi theo từng bước chân em. Anh mong chúng ta sẽ cùng nhau đi hết đoạn đường đời và dìu dắt nhau qua nhiều dông bão. Anh hạnh phúc khi được thấy em cười mỗi ngày và bên cạnh em khi em cô đơn nhất. Với anh như vậy là đủ. Giáng Sinh vui vẻ, an lành và hạnh phúc nhé một nửa của đời anh! Anh yêu em!"
+    }
+];
+
+        // Load wishes from URL hash (if shared link) -> localStorage -> defaults
+        function loadGiftWishes() {
+            const base = JSON.parse(JSON.stringify(DEFAULT_GIFT_WISHES));
+            try {
+                // 1. Check URL hash (#wishes=...) so shared links open recipient's custom wishes
+                if (window.location.hash && window.location.hash.startsWith('#wishes=')) {
+                    const encoded = window.location.hash.slice('#wishes='.length);
+                    const decodedJson = decodeURIComponent(escape(atob(encoded)));
+                    const sharedList = JSON.parse(decodedJson);
+                    if (Array.isArray(sharedList)) {
+                        sharedList.forEach((item, idx) => {
+                            if (base[idx] && item) {
+                                if (typeof item.title === 'string') base[idx].title = item.title;
+                                if (typeof item.message === 'string') base[idx].message = item.message;
+                            }
+                        });
+                        return base;
+                    }
+                }
+
+                // 2. Check localStorage
+                const savedRaw = localStorage.getItem(STORAGE_KEY_WISHES);
+                if (savedRaw) {
+                    const savedList = JSON.parse(savedRaw);
+                    if (Array.isArray(savedList)) {
+                        savedList.forEach((item, idx) => {
+                            if (base[idx] && item) {
+                                if (typeof item.title === 'string') base[idx].title = item.title;
+                                if (typeof item.message === 'string') base[idx].message = item.message;
+                            }
+                        });
+                    }
+                }
+            } catch (err) {
+                console.warn('Không thể đọc lời chúc đã lưu:', err);
+            }
+            return base;
+        }
+
+        let GIFT_WISHES = loadGiftWishes();
+
+        function saveGiftWishesToStorage() {
+            try {
+                const payload = GIFT_WISHES.map(w => ({ title: w.title, message: w.message }));
+                localStorage.setItem(STORAGE_KEY_WISHES, JSON.stringify(payload));
+            } catch (err) {
+                console.warn('Không thể lưu vào localStorage:', err);
+            }
+        }
+
+        const MEMORIES = [
+    {
+        "theme": "starry_couple",
+        "photo": null,
+        "caption": "Đêm Giáng Sinh lung linh dưới ánh sao ✨",
+        "note": "Mỗi ánh đèn trên cây thông đều lưu giữ một kỷ niệm đẹp của chúng ta. Cảm ơn vì đã luôn ở bên và làm cho mùa đông này trở nên ấm áp hơn bao giờ hết! ❤️"
+    },
+    {
+        "theme": "cozy_cocoa",
+        "photo": null,
+        "caption": "Tách cacao nóng và lời thì thầm đêm Noel ☕",
+        "note": "Giữa tiết trời se lạnh, chẳng gì tuyệt vời hơn được cùng nhau ngắm tuyết rơi, nghe một bản nhạc dịu êm và kể cho nhau nghe những ước mơ năm mới."
+    },
+    {
+        "theme": "golden_wish",
+        "photo": null,
+        "caption": "Điều ước dưới ngôi sao đỉnh thông 🌟",
+        "note": "Khi ngôi sao trên đỉnh cây thông tỏa sáng, điều ước duy nhất của mình là bạn sẽ luôn khỏe mạnh, hạnh phúc và rạng ngời như chính ánh sáng ấy."
+    }
+];
+
+        let currentMemoryIndex = 0;
+
+        /**
+         * Draw artistic romantic Christmas illustrations onto the Memory Polaroid Canvas
+         * so the memory frame looks gorgeous out-of-the-box without external image dependencies.
+         */
+        function renderMemoryIllustration(theme) {
+            const canvas = document.getElementById('memory-art-canvas');
+            const ctx = canvas.getContext('2d');
+            canvas.width = 640;
+            canvas.height = 400;
+            const w = canvas.width;
+            const h = canvas.height;
+
+            // Background gradient
+            const grad = ctx.createLinearGradient(0, 0, 0, h);
+            if (theme === 'starry_couple') {
+                grad.addColorStop(0, '#071330');
+                grad.addColorStop(0.6, '#152b59');
+                grad.addColorStop(1, '#264378');
+            } else if (theme === 'cozy_cocoa') {
+                grad.addColorStop(0, '#2b0f1c');
+                grad.addColorStop(0.55, '#592030');
+                grad.addColorStop(1, '#8c3b3b');
+            } else {
+                grad.addColorStop(0, '#0c1c2c');
+                grad.addColorStop(0.6, '#1c3b4d');
+                grad.addColorStop(1, '#3b6673');
+            }
+            ctx.fillStyle = grad;
+            ctx.fillRect(0, 0, w, h);
+
+            // Soft moon / warm bokeh glow
+            const glowX = theme === 'cozy_cocoa' ? w * 0.72 : w * 0.25;
+            const glowY = h * 0.28;
+            const moonGlow = ctx.createRadialGradient(glowX, glowY, 10, glowX, glowY, 130);
+            moonGlow.addColorStop(0, 'rgba(255, 240, 190, 0.95)');
+            moonGlow.addColorStop(0.3, 'rgba(255, 210, 120, 0.35)');
+            moonGlow.addColorStop(1, 'rgba(255, 210, 120, 0)');
+            ctx.fillStyle = moonGlow;
+            ctx.beginPath();
+            ctx.arc(glowX, glowY, 130, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Twinkling stars & bokeh circles
+            for (let i = 0; i < 55; i++) {
+                const sx = (Math.sin(i * 78.233) * 0.5 + 0.5) * w;
+                const sy = (Math.cos(i * 45.164) * 0.5 + 0.5) * (h * 0.75);
+                const r = (i % 4 === 0) ? 2.5 : 1.2;
+                ctx.fillStyle = i % 3 === 0 ? 'rgba(255, 225, 140, 0.85)' : 'rgba(255, 255, 255, 0.75)';
+                ctx.beginPath();
+                ctx.arc(sx, sy, r, 0, Math.PI * 2);
+                ctx.fill();
+            }
+
+            // Snowy hills
+            ctx.fillStyle = '#dce8f8';
+            ctx.beginPath();
+            ctx.moveTo(0, h * 0.78);
+            ctx.quadraticCurveTo(w * 0.3, h * 0.68, w * 0.65, h * 0.78);
+            ctx.quadraticCurveTo(w * 0.85, h * 0.83, w, h * 0.75);
+            ctx.lineTo(w, h);
+            ctx.lineTo(0, h);
+            ctx.closePath();
+            ctx.fill();
+
+            ctx.fillStyle = '#f3f8ff';
+            ctx.beginPath();
+            ctx.moveTo(0, h * 0.84);
+            ctx.quadraticCurveTo(w * 0.5, h * 0.74, w, h * 0.86);
+            ctx.lineTo(w, h);
+            ctx.lineTo(0, h);
+            ctx.closePath();
+            ctx.fill();
+
+            // Festive mini pine trees silhouette
+            const drawMiniTree = (tx, ty, scale) => {
+                ctx.fillStyle = '#0f2e24';
+                for (let layer = 0; layer < 3; layer++) {
+                    ctx.beginPath();
+                    ctx.moveTo(tx, ty - (65 - layer * 14) * scale);
+                    ctx.lineTo(tx - (26 + layer * 6) * scale, ty - (20 - layer * 12) * scale);
+                    ctx.lineTo(tx + (26 + layer * 6) * scale, ty - (20 - layer * 12) * scale);
+                    ctx.closePath();
+                    ctx.fill();
+                }
+            };
+            drawMiniTree(w * 0.14, h * 0.81, 1.0);
+            drawMiniTree(w * 0.86, h * 0.82, 1.15);
+            drawMiniTree(w * 0.76, h * 0.79, 0.75);
+
+            // Center heart / festive ornament emblem
+            ctx.save();
+            ctx.translate(w * 0.5, h * 0.52);
+            const heartGlow = ctx.createRadialGradient(0, 0, 5, 0, 0, 75);
+            heartGlow.addColorStop(0, 'rgba(255, 110, 140, 0.55)');
+            heartGlow.addColorStop(1, 'rgba(255, 110, 140, 0)');
+            ctx.fillStyle = heartGlow;
+            ctx.beginPath();
+            ctx.arc(0, 0, 75, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Draw warm glowing heart
+            ctx.fillStyle = '#ff5c7c';
+            ctx.beginPath();
+            ctx.moveTo(0, 16);
+            ctx.bezierCurveTo(-28, -8, -42, -32, -20, -44);
+            ctx.bezierCurveTo(-6, -50, 0, -36, 0, -30);
+            ctx.bezierCurveTo(0, -36, 6, -50, 20, -44);
+            ctx.bezierCurveTo(42, -32, 28, -8, 0, 16);
+            ctx.fill();
+            ctx.restore();
+        }
+
+        /**
+         * ============================================================================
+         * 2. SYNTHESIZED CHRISTMAS MUSIC BOX (Web Audio API - Zero external files)
+         * ============================================================================
+         */
+        class ChristmasMusicBox {
+            constructor() {
+                this.ctx = null;
+                this.isPlaying = false;
+                this.timer = null;
+                this.noteIndex = 0;
+                // Gentle music-box melody: "We Wish You a Merry Christmas" + "Jingle Bells" phrase
+                this.melody = [
+                    // We Wish You a Merry Christmas
+                    { f: 261.63, d: 0.45 }, // C4
+                    { f: 349.23, d: 0.45 }, // F4
+                    { f: 349.23, d: 0.25 }, // F4
+                    { f: 392.00, d: 0.25 }, // G4
+                    { f: 349.23, d: 0.25 }, // F4
+                    { f: 329.63, d: 0.25 }, // E4
+                    { f: 293.66, d: 0.45 }, // D4
+                    { f: 293.66, d: 0.45 }, // D4
+                    { f: 293.66, d: 0.45 }, // D4
+                    { f: 392.00, d: 0.45 }, // G4
+                    { f: 392.00, d: 0.25 }, // G4
+                    { f: 440.00, d: 0.25 }, // A4
+                    { f: 392.00, d: 0.25 }, // G4
+                    { f: 349.23, d: 0.25 }, // F4
+                    { f: 329.63, d: 0.45 }, // E4
+                    { f: 261.63, d: 0.45 }, // C4
+                    { f: 261.63, d: 0.45 }, // C4
+                    { f: 440.00, d: 0.45 }, // A4
+                    { f: 440.00, d: 0.25 }, // A4
+                    { f: 466.16, d: 0.25 }, // Bb4
+                    { f: 440.00, d: 0.25 }, // A4
+                    { f: 392.00, d: 0.25 }, // G4
+                    { f: 349.23, d: 0.45 }, // F4
+                    { f: 293.66, d: 0.45 }, // D4
+                    { f: 261.63, d: 0.25 }, // C4
+                    { f: 261.63, d: 0.25 }, // C4
+                    { f: 293.66, d: 0.45 }, // D4
+                    { f: 392.00, d: 0.45 }, // G4
+                    { f: 329.63, d: 0.45 }, // E4
+                    { f: 349.23, d: 0.90 }  // F4
+                ];
+            }
+
+            playBellNote(freq, duration) {
+                if (!this.ctx) return;
+                const now = this.ctx.currentTime;
+
+                // Fundamental sine + crystalline harmonic overtone
+                const osc1 = this.ctx.createOscillator();
+                const osc2 = this.ctx.createOscillator();
+                const gain = this.ctx.createGain();
+
+                osc1.type = 'sine';
+                osc1.frequency.setValueAtTime(freq * 2, now); // Music box octave up
+
+                osc2.type = 'triangle';
+                osc2.frequency.setValueAtTime(freq * 4, now);
+
+                const subGain = this.ctx.createGain();
+                subGain.gain.setValueAtTime(0.08, now);
+
+                gain.gain.setValueAtTime(0.001, now);
+                gain.gain.exponentialRampToValueAtTime(0.14, now + 0.02);
+                gain.gain.exponentialRampToValueAtTime(0.0008, now + duration * 2.4);
+
+                osc1.connect(gain);
+                osc2.connect(subGain);
+                subGain.connect(gain);
+                gain.connect(this.ctx.destination);
+
+                osc1.start(now);
+                osc2.start(now);
+                osc1.stop(now + duration * 2.5);
+                osc2.stop(now + duration * 2.5);
+            }
+
+            scheduleNext() {
+                if (!this.isPlaying) return;
+                const note = this.melody[this.noteIndex];
+                this.playBellNote(note.f, note.d);
+                this.noteIndex = (this.noteIndex + 1) % this.melody.length;
+                this.timer = setTimeout(() => this.scheduleNext(), note.d * 1000);
+            }
+
+            toggle() {
+                if (!this.ctx) {
+                    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                    this.ctx = new AudioCtx();
+                }
+                if (this.ctx.state === 'suspended') {
+                    this.ctx.resume();
+                }
+                this.isPlaying = !this.isPlaying;
+                if (this.isPlaying) {
+                    this.scheduleNext();
+                } else {
+                    clearTimeout(this.timer);
+                }
+                return this.isPlaying;
+            }
+        }
+
+        const musicBox = new ChristmasMusicBox();
+
+        /**
+         * ============================================================================
+         * 3. THREE.JS 3D CHRISTMAS SCENE
+         * ============================================================================
+         */
+        let scene, camera, renderer, controls;
+        let mainTreeGroup, starGroup, starHalo, snowSystem, starField;
+        let ledLights = [];
+        let giftBoxes = [];
+        let interactiveTreeMeshes = [];
+        let autoRotate = true;
+        const clock = new THREE.Clock();
+
+        // Raycaster for clicking/tapping gifts & Christmas tree
+        const raycaster = new THREE.Raycaster();
+        const pointer = new THREE.Vector2();
+        let pointerDownPos = { x: 0, y: 0 };
+
+        /**
+         * Helper: Create soft radial glow texture on an offscreen canvas
+         */
+        function createGlowTexture(innerColor, outerColor) {
+            const canvas = document.createElement('canvas');
+            canvas.width = 128;
+            canvas.height = 128;
+            const ctx = canvas.getContext('2d');
+            const grad = ctx.createRadialGradient(64, 64, 4, 64, 64, 64);
+            grad.addColorStop(0, innerColor);
+            grad.addColorStop(0.4, outerColor);
+            grad.addColorStop(1, 'rgba(0,0,0,0)');
+            ctx.fillStyle = grad;
+            ctx.fillRect(0, 0, 128, 128);
+            const tex = new THREE.CanvasTexture(canvas);
+            return tex;
+        }
+
+        /**
+         * Helper: Create crisp snowflake sprite texture
+         */
+        function createSnowflakeTexture() {
+            const canvas = document.createElement('canvas');
+            canvas.width = 64;
+            canvas.height = 64;
+            const ctx = canvas.getContext('2d');
+            const grad = ctx.createRadialGradient(32, 32, 2, 32, 32, 30);
+            grad.addColorStop(0, 'rgba(255, 255, 255, 1)');
+            grad.addColorStop(0.5, 'rgba(235, 246, 255, 0.85)');
+            grad.addColorStop(1, 'rgba(255, 255, 255, 0)');
+            ctx.fillStyle = grad;
+            ctx.beginPath();
+            ctx.arc(32, 32, 30, 0, Math.PI * 2);
+            ctx.fill();
+            return new THREE.CanvasTexture(canvas);
+        }
+
+        function initScene() {
+            const container = document.getElementById('canvas-container');
+
+            // 1. Scene & Deep Romantic Night Fog
+            scene = new THREE.Scene();
+            scene.background = new THREE.Color(0x050b1a);
+            scene.fog = new THREE.FogExp2(0x071024, 0.022);
+
+            // 2. Camera
+            camera = new THREE.PerspectiveCamera(48, window.innerWidth / window.innerHeight, 0.1, 200);
+            camera.position.set(0, 4.8, 13.5);
+
+            // 3. Renderer
+            renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+            renderer.setSize(window.innerWidth, window.innerHeight);
+            renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+            renderer.shadowMap.enabled = true;
+            renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+            renderer.toneMapping = THREE.ACESFilmicToneMapping;
+            renderer.toneMappingExposure = 1.15;
+            container.appendChild(renderer.domElement);
+
+            // 4. Smooth Orbit Controls
+            controls = new THREE.OrbitControls(camera, renderer.domElement);
+            controls.enableDamping = true;
+            controls.dampingFactor = 0.06;
+            controls.maxPolarAngle = Math.PI * 0.485; // Prevent going beneath snow ground
+            controls.minPolarAngle = Math.PI * 0.12;
+            controls.minDistance = 6.5;
+            controls.maxDistance = 24;
+            controls.target.set(0, 3.6, 0);
+
+            // 5. Lighting Setup
+            setupLighting();
+
+            // 6. Night Sky, Stars & Glowing Moon
+            createSkyAndMoon();
+
+            // 7. Snowy Ground & Background Pine Forest
+            createEnvironment();
+
+            // 8. Centerpiece 3D Christmas Tree (Foliage tiers, LEDs, Ornaments, Star)
+            createChristmasTree();
+
+            // 9. Interactive Wrapped Gift Boxes under the Tree
+            createGiftBoxes();
+
+            // 10. Continuous Falling Snow Particles
+            createSnowParticles();
+
+            // Event Listeners
+            window.addEventListener('resize', onWindowResize);
+            setupPointerInteractions();
+        }
+
+        function setupLighting() {
+            // Soft cool moonlight ambient fill
+            const ambientLight = new THREE.AmbientLight(0x8ab4f8, 0.55);
+            scene.add(ambientLight);
+
+            // Hemisphere light (night blue sky, snowy bounce)
+            const hemiLight = new THREE.HemisphereLight(0x9ec5ff, 0xdbeafe, 0.6);
+            scene.add(hemiLight);
+
+            // Moonlight directional light casting soft shadows
+            const moonLight = new THREE.DirectionalLight(0xdbeafe, 1.15);
+            moonLight.position.set(-14, 22, -16);
+            moonLight.castShadow = true;
+            moonLight.shadow.mapSize.width = 1024;
+            moonLight.shadow.mapSize.height = 1024;
+            moonLight.shadow.camera.near = 2;
+            moonLight.shadow.camera.far = 55;
+            const d = 14;
+            moonLight.shadow.camera.left = -d;
+            moonLight.shadow.camera.right = d;
+            moonLight.shadow.camera.top = d;
+            moonLight.shadow.camera.bottom = -d;
+            scene.add(moonLight);
+
+            // Warm golden glow radiating from the Christmas tree
+            const treeWarmLight = new THREE.PointLight(0xffb74d, 2.2, 16, 1.5);
+            treeWarmLight.position.set(0, 3.8, 1.5);
+            scene.add(treeWarmLight);
+
+            // Star top point light
+            const starPointLight = new THREE.PointLight(0xffe082, 2.6, 14, 1.5);
+            starPointLight.position.set(0, 8.2, 0);
+            scene.add(starPointLight);
+        }
+
+        function createSkyAndMoon() {
+            // Starry sky dome particles
+            const starCount = 900;
+            const starGeo = new THREE.BufferGeometry();
+            const starPositions = new Float32Array(starCount * 3);
+            const starColors = new Float32Array(starCount * 3);
+
+            for (let i = 0; i < starCount; i++) {
+                const r = 55 + Math.random() * 45;
+                const theta = Math.random() * Math.PI * 2;
+                const phi = Math.acos(Math.random() * 0.92); // Upper hemisphere
+                starPositions[i * 3] = r * Math.sin(phi) * Math.cos(theta);
+                starPositions[i * 3 + 1] = r * Math.cos(phi) + 4;
+                starPositions[i * 3 + 2] = r * Math.sin(phi) * Math.sin(theta);
+
+                const tint = Math.random();
+                if (tint > 0.7) {
+                    starColors[i * 3] = 1.0;
+                    starColors[i * 3 + 1] = 0.9;
+                    starColors[i * 3 + 2] = 0.65;
+                } else {
+                    starColors[i * 3] = 0.85;
+                    starColors[i * 3 + 1] = 0.92;
+                    starColors[i * 3 + 2] = 1.0;
+                }
+            }
+            starGeo.setAttribute('position', new THREE.BufferAttribute(starPositions, 3));
+            starGeo.setAttribute('color', new THREE.BufferAttribute(starColors, 3));
+
+            const starMat = new THREE.PointsMaterial({
+                size: 0.45,
+                vertexColors: true,
+                transparent: true,
+                opacity: 0.9
+            });
+            starField = new THREE.Points(starGeo, starMat);
+            scene.add(starField);
+
+            // Glowing Full Moon in the background sky
+            const moonGeo = new THREE.SphereGeometry(3.2, 32, 32);
+            const moonMat = new THREE.MeshBasicMaterial({
+                color: 0xfff8dc,
+                fog: false
+            });
+            const moonMesh = new THREE.Mesh(moonGeo, moonMat);
+            moonMesh.position.set(-18, 19, -36);
+            scene.add(moonMesh);
+
+            // Soft Moon Halo Sprite
+            const moonHaloTex = createGlowTexture('rgba(255, 248, 210, 0.85)', 'rgba(180, 215, 255, 0.25)');
+            const moonHaloMat = new THREE.SpriteMaterial({
+                map: moonHaloTex,
+                transparent: true,
+                blending: THREE.AdditiveBlending,
+                depthWrite: false,
+                fog: false
+            });
+            const moonHalo = new THREE.Sprite(moonHaloMat);
+            moonHalo.scale.set(22, 22, 1);
+            moonHalo.position.copy(moonMesh.position);
+            scene.add(moonHalo);
+        }
+
+        function createEnvironment() {
+            // Undulating white snowy terrain
+            const groundGeo = new THREE.CircleGeometry(48, 72);
+            const posAttr = groundGeo.attributes.position;
+            for (let i = 0; i < posAttr.count; i++) {
+                const x = posAttr.getX(i);
+                const y = posAttr.getY(i);
+                const dist = Math.sqrt(x * x + y * y);
+                // Keep center flat for the tree & gifts, add gentle snowdrifts farther out
+                const wave = dist > 4.2 ? (Math.sin(x * 0.25) * Math.cos(y * 0.25) * 0.55 + (dist * 0.03)) : 0;
+                posAttr.setZ(i, wave);
+            }
+            groundGeo.computeVertexNormals();
+
+            const groundMat = new THREE.MeshStandardMaterial({
+                color: 0xeef5ff,
+                roughness: 0.85,
+                metalness: 0.05
+            });
+            const ground = new THREE.Mesh(groundGeo, groundMat);
+            ground.rotation.x = -Math.PI / 2;
+            ground.receiveShadow = true;
+            scene.add(ground);
+
+            // Subtle warm golden snow reflection ring under the Christmas tree
+            const treeFloorGlowTex = createGlowTexture('rgba(255, 200, 100, 0.42)', 'rgba(255, 170, 70, 0.08)');
+            const floorGlow = new THREE.Mesh(
+                new THREE.PlaneGeometry(11, 11),
+                new THREE.MeshBasicMaterial({
+                    map: treeFloorGlowTex,
+                    transparent: true,
+                    blending: THREE.AdditiveBlending,
+                    depthWrite: false
+                })
+            );
+            floorGlow.rotation.x = -Math.PI / 2;
+            floorGlow.position.y = 0.03;
+            scene.add(floorGlow);
+
+            // Background Pine Forest Ring (with snowy caps)
+            const forestGroup = new THREE.Group();
+            const treeCount = 34;
+            const darkPineMat = new THREE.MeshStandardMaterial({ color: 0x0b291e, roughness: 0.9 });
+            const snowCapMat = new THREE.MeshStandardMaterial({ color: 0xe2eeff, roughness: 0.8 });
+            const trunkMat = new THREE.MeshStandardMaterial({ color: 0x2b1b12, roughness: 0.9 });
+
+            for (let i = 0; i < treeCount; i++) {
+                const angle = (i / treeCount) * Math.PI * 2 + (Math.random() * 0.14);
+                const radius = 15 + Math.random() * 14;
+                const px = Math.cos(angle) * radius;
+                const pz = Math.sin(angle) * radius;
+                const scale = 0.75 + Math.random() * 0.85;
+
+                const bgTree = new THREE.Group();
+                const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.25, 1.2, 6), trunkMat);
+                trunk.position.y = 0.6;
+                bgTree.add(trunk);
+
+                for (let t = 0; t < 3; t++) {
+                    const coneR = (1.65 - t * 0.38);
+                    const coneH = 2.1;
+                    const cone = new THREE.Mesh(new THREE.ConeGeometry(coneR, coneH, 7), darkPineMat);
+                    cone.position.y = 1.6 + t * 1.25;
+                    bgTree.add(cone);
+
+                    // Subtle snow tip on top cone
+                    if (t === 2) {
+                        const cap = new THREE.Mesh(new THREE.ConeGeometry(coneR * 0.55, coneH * 0.52, 7), snowCapMat);
+                        cap.position.y = cone.position.y + 0.52;
+                        bgTree.add(cap);
+                    }
+                }
+
+                bgTree.position.set(px, 0, pz);
+                bgTree.scale.setScalar(scale);
+                forestGroup.add(bgTree);
+            }
+            scene.add(forestGroup);
+        }
+
+        function createChristmasTree() {
+            mainTreeGroup = new THREE.Group();
+            scene.add(mainTreeGroup);
+
+            // 1. Sturdy Wooden Trunk
+            const trunkGeo = new THREE.CylinderGeometry(0.38, 0.55, 1.6, 16);
+            const trunkMat = new THREE.MeshStandardMaterial({
+                color: 0x3b2214,
+                roughness: 0.9
+            });
+            const trunk = new THREE.Mesh(trunkGeo, trunkMat);
+            trunk.position.y = 0.8;
+            trunk.castShadow = true;
+            trunk.receiveShadow = true;
+            mainTreeGroup.add(trunk);
+            interactiveTreeMeshes.push(trunk);
+
+            // 2. Multi-Layered Lush Foliage Tiers with scalloped branches & snow frosted tips
+            const tiers = [
+                { y: 2.0, radius: 2.65, height: 2.3, color: 0x0d4a2b },
+                { y: 3.2, radius: 2.20, height: 2.1, color: 0x105733 },
+                { y: 4.3, radius: 1.75, height: 1.9, color: 0x13633a },
+                { y: 5.3, radius: 1.32, height: 1.7, color: 0x177042 },
+                { y: 6.2, radius: 0.90, height: 1.45, color: 0x1b7d4a },
+                { y: 7.0, radius: 0.52, height: 1.15, color: 0x218c54 }
+            ];
+
+            tiers.forEach((tier, idx) => {
+                // Main ruffled cone
+                const radialSegs = 28;
+                const heightSegs = 8;
+                const coneGeo = new THREE.ConeGeometry(tier.radius, tier.height, radialSegs, heightSegs);
+                const pos = coneGeo.attributes.position;
+
+                for (let i = 0; i < pos.count; i++) {
+                    const vx = pos.getX(i);
+                    const vy = pos.getY(i);
+                    const vz = pos.getZ(i);
+                    const angle = Math.atan2(vz, vx);
+                    // Ruffle the bottom skirt of each foliage tier to resemble natural pine boughs
+                    const normY = (vy + tier.height / 2) / tier.height; // 0 at bottom, 1 at top
+                    if (normY < 0.85) {
+                        const wave = Math.sin(angle * 10 + idx) * 0.12 * (1 - normY);
+                        const droop = Math.cos(angle * 10 + idx) * 0.08 * (1 - normY);
+                        pos.setX(i, vx * (1 + wave));
+                        pos.setZ(i, vz * (1 + wave));
+                        pos.setY(i, vy + droop);
+                    }
+                }
+                coneGeo.computeVertexNormals();
+
+                const foliageMat = new THREE.MeshStandardMaterial({
+                    color: tier.color,
+                    roughness: 0.72,
+                    metalness: 0.08,
+                    flatShading: false
+                });
+
+                const coneMesh = new THREE.Mesh(coneGeo, foliageMat);
+                coneMesh.position.y = tier.y;
+                coneMesh.castShadow = true;
+                coneMesh.receiveShadow = true;
+                mainTreeGroup.add(coneMesh);
+                interactiveTreeMeshes.push(coneMesh);
+            });
+
+            // 3. Spiral Golden Garland Ribbon around the Tree
+            const ribbonPoints = [];
+            const turns = 4.2;
+            const steps = 140;
+            for (let i = 0; i <= steps; i++) {
+                const t = i / steps;
+                const angle = t * Math.PI * 2 * turns;
+                const y = 1.25 + t * 5.95;
+                const r = (1 - t * 0.84) * 2.58 + 0.08;
+                ribbonPoints.push(new THREE.Vector3(Math.cos(angle) * r, y, Math.sin(angle) * r));
+            }
+            const ribbonCurve = new THREE.CatmullRomCurve3(ribbonPoints);
+            const ribbonGeo = new THREE.TubeGeometry(ribbonCurve, 120, 0.035, 8, false);
+            const ribbonMat = new THREE.MeshStandardMaterial({
+                color: 0xffd56b,
+                emissive: 0xb87a14,
+                emissiveIntensity: 0.45,
+                metalness: 0.85,
+                roughness: 0.22
+            });
+            const ribbonMesh = new THREE.Mesh(ribbonGeo, ribbonMat);
+            mainTreeGroup.add(ribbonMesh);
+
+            // 4. Multi-Colored Twinkling LED Fairy Lights & Glowing Halos
+            const ledPalette = [0xff3b5c, 0xffd166, 0x06d6a0, 0x38bdf8, 0xf472b6, 0xfff3b0];
+            const ledGlowTex = createGlowTexture('rgba(255,255,255,1)', 'rgba(255,255,255,0.25)');
+            const ledCount = 115;
+
+            for (let i = 0; i < ledCount; i++) {
+                const t = i / ledCount;
+                const angle = t * Math.PI * 2 * 6.5 + (i % 3) * 0.4;
+                const y = 1.2 + t * 6.1;
+                const r = (1 - t * 0.85) * 2.55 + 0.06;
+
+                const colorHex = ledPalette[i % ledPalette.length];
+                const bulbGeo = new THREE.SphereGeometry(0.055, 10, 10);
+                const bulbMat = new THREE.MeshBasicMaterial({ color: colorHex });
+                const bulb = new THREE.Mesh(bulbGeo, bulbMat);
+                bulb.position.set(Math.cos(angle) * r, y, Math.sin(angle) * r);
+                mainTreeGroup.add(bulb);
+
+                // Soft bloom halo sprite for each LED
+                const spriteMat = new THREE.SpriteMaterial({
+                    map: ledGlowTex,
+                    color: colorHex,
+                    transparent: true,
+                    opacity: 0.85,
+                    blending: THREE.AdditiveBlending,
+                    depthWrite: false
+                });
+                const halo = new THREE.Sprite(spriteMat);
+                halo.scale.set(0.45, 0.45, 1);
+                bulb.add(halo);
+
+                ledLights.push({
+                    bulb,
+                    halo,
+                    phase: Math.random() * Math.PI * 2,
+                    speed: 2.2 + Math.random() * 2.8
+                });
+            }
+
+            // 5. Shiny Metallic Baubles / Christmas Ornaments
+            const baubleColors = [0xd90429, 0xffb703, 0xe2e8f0, 0x2563eb, 0xdb2777];
+            const baubleCount = 46;
+            for (let i = 0; i < baubleCount; i++) {
+                const t = 0.06 + (i / baubleCount) * 0.82;
+                const angle = i * 2.39996; // Golden angle distribution
+                const y = 1.15 + t * 5.9;
+                const r = (1 - t * 0.85) * 2.48;
+
+                const baubleColor = baubleColors[i % baubleColors.length];
+                const baubleGeo = new THREE.SphereGeometry(0.13 + (i % 3) * 0.02, 18, 18);
+                const baubleMat = new THREE.MeshStandardMaterial({
+                    color: baubleColor,
+                    metalness: 0.82,
+                    roughness: 0.16,
+                    emissive: baubleColor,
+                    emissiveIntensity: 0.14
+                });
+                const bauble = new THREE.Mesh(baubleGeo, baubleMat);
+                bauble.position.set(Math.cos(angle) * r, y, Math.sin(angle) * r);
+                bauble.castShadow = true;
+                mainTreeGroup.add(bauble);
+                interactiveTreeMeshes.push(bauble);
+            }
+
+            // 6. Glowing Golden 3D Star on Top
+            starGroup = new THREE.Group();
+            starGroup.position.set(0, 7.85, 0);
+            mainTreeGroup.add(starGroup);
+
+            const starShape = new THREE.Shape();
+            const outerR = 0.58;
+            const innerR = 0.25;
+            const points = 5;
+            for (let i = 0; i < points * 2; i++) {
+                const radius = i % 2 === 0 ? outerR : innerR;
+                const a = (i * Math.PI) / points + Math.PI / 2;
+                const sx = Math.cos(a) * radius;
+                const sy = Math.sin(a) * radius;
+                if (i === 0) starShape.moveTo(sx, sy);
+                else starShape.lineTo(sx, sy);
+            }
+            starShape.closePath();
+
+            const starExtrude = new THREE.ExtrudeGeometry(starShape, {
+                depth: 0.16,
+                bevelEnabled: true,
+                bevelThickness: 0.05,
+                bevelSize: 0.04,
+                bevelSegments: 3
+            });
+            starExtrude.center();
+
+            const starMat = new THREE.MeshStandardMaterial({
+                color: 0xffe066,
+                emissive: 0xffaa00,
+                emissiveIntensity: 1.35,
+                metalness: 0.7,
+                roughness: 0.15
+            });
+            const starMesh = new THREE.Mesh(starExtrude, starMat);
+            starGroup.add(starMesh);
+            interactiveTreeMeshes.push(starMesh);
+
+            // Radiant Golden Star Halo
+            const starHaloTex = createGlowTexture('rgba(255, 245, 175, 1)', 'rgba(255, 185, 50, 0.35)');
+            const starHaloMat = new THREE.SpriteMaterial({
+                map: starHaloTex,
+                transparent: true,
+                blending: THREE.AdditiveBlending,
+                depthWrite: false
+            });
+            starHalo = new THREE.Sprite(starHaloMat);
+            starHalo.scale.set(3.4, 3.4, 1);
+            starGroup.add(starHalo);
+        }
+
+        function createGiftBoxes() {
+            const giftConfigs = [
+                { pos: [-1.65, 0, 1.55], size: [0.95, 0.75, 0.95], rot: 0.35, boxColor: 0xd90429, ribbonColor: 0xffd166, wishIdx: 0 },
+                { pos: [1.55, 0, 1.65], size: [0.85, 0.95, 0.85], rot: -0.45, boxColor: 0xfbbf24, ribbonColor: 0xd90429, wishIdx: 1 },
+                { pos: [0.15, 0, 2.25], size: [1.05, 0.65, 0.82], rot: 0.12, boxColor: 0x1d4ed8, ribbonColor: 0xf8fafc, wishIdx: 2 },
+                { pos: [-2.15, 0, -0.45], size: [0.88, 0.82, 0.88], rot: 0.75, boxColor: 0x059669, ribbonColor: 0xfcd34d, wishIdx: 3 },
+                { pos: [2.10, 0, -0.35], size: [0.92, 0.72, 0.92], rot: -0.65, boxColor: 0xdb2777, ribbonColor: 0xfef08a, wishIdx: 4 },
+                // Smaller stacked accent gift (#6)
+                { pos: [-1.65, 0.75, 1.55], size: [0.55, 0.45, 0.55], rot: -0.25, boxColor: 0xf8fafc, ribbonColor: 0xe11d48, wishIdx: 5 }
+            ];
+
+            giftConfigs.forEach((cfg) => {
+                const giftGroup = new THREE.Group();
+                const [w, h, d] = cfg.size;
+
+                const boxMat = new THREE.MeshStandardMaterial({
+                    color: cfg.boxColor,
+                    roughness: 0.42,
+                    metalness: 0.15
+                });
+                const ribbonMat = new THREE.MeshStandardMaterial({
+                    color: cfg.ribbonColor,
+                    roughness: 0.25,
+                    metalness: 0.65,
+                    emissive: cfg.ribbonColor,
+                    emissiveIntensity: 0.12
+                });
+
+                // Main Box Body
+                const boxMesh = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), boxMat);
+                boxMesh.position.y = h / 2;
+                boxMesh.castShadow = true;
+                boxMesh.receiveShadow = true;
+                giftGroup.add(boxMesh);
+
+                // Cross Ribbons around the Gift Box
+                const ribbonThick = 0.025;
+                const ribbonWidth = Math.min(w, d) * 0.2;
+                const ribbonX = new THREE.Mesh(
+                    new THREE.BoxGeometry(w + ribbonThick, h + ribbonThick, ribbonWidth),
+                    ribbonMat
+                );
+                ribbonX.position.y = h / 2;
+                giftGroup.add(ribbonX);
+
+                const ribbonZ = new THREE.Mesh(
+                    new THREE.BoxGeometry(ribbonWidth, h + ribbonThick, d + ribbonThick),
+                    ribbonMat
+                );
+                ribbonZ.position.y = h / 2;
+                giftGroup.add(ribbonZ);
+
+                // Decorative Bow Loops on Top
+                const bowGeo = new THREE.TorusGeometry(ribbonWidth * 0.65, ribbonWidth * 0.18, 8, 16);
+                const bow1 = new THREE.Mesh(bowGeo, ribbonMat);
+                bow1.position.set(-ribbonWidth * 0.45, h + ribbonWidth * 0.45, 0);
+                bow1.rotation.set(0.3, 0.3, 0.4);
+                giftGroup.add(bow1);
+
+                const bow2 = new THREE.Mesh(bowGeo, ribbonMat);
+                bow2.position.set(ribbonWidth * 0.45, h + ribbonWidth * 0.45, 0);
+                bow2.rotation.set(-0.3, -0.3, -0.4);
+                giftGroup.add(bow2);
+
+                giftGroup.position.set(cfg.pos[0], cfg.pos[1], cfg.pos[2]);
+                giftGroup.rotation.y = cfg.rot;
+                giftGroup.userData = {
+                    wishIdx: cfg.wishIdx,
+                    hoverOffset: Math.random() * Math.PI * 2
+                };
+
+                // Tag all child meshes so raycasting detects clicks on any part of the gift
+                giftGroup.traverse((child) => {
+                    if (child.isMesh) {
+                        child.userData.giftRoot = giftGroup;
+                    }
+                });
+
+                scene.add(giftGroup);
+                giftBoxes.push(giftGroup);
+            });
+        }
+
+        function createSnowParticles() {
+            const snowCount = 1400;
+            const snowGeo = new THREE.BufferGeometry();
+            const positions = new Float32Array(snowCount * 3);
+            const velocities = new Float32Array(snowCount);
+            const drifts = new Float32Array(snowCount);
+
+            for (let i = 0; i < snowCount; i++) {
+                positions[i * 3] = (Math.random() - 0.5) * 46;
+                positions[i * 3 + 1] = Math.random() * 24;
+                positions[i * 3 + 2] = (Math.random() - 0.5) * 46;
+                velocities[i] = 0.7 + Math.random() * 1.4;
+                drifts[i] = Math.random() * Math.PI * 2;
+            }
+
+            snowGeo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+            snowGeo.userData = { velocities, drifts };
+
+            const snowTex = createSnowflakeTexture();
+            const snowMat = new THREE.PointsMaterial({
+                size: 0.28,
+                map: snowTex,
+                transparent: true,
+                opacity: 0.88,
+                depthWrite: false,
+                blending: THREE.AdditiveBlending
+            });
+
+            snowSystem = new THREE.Points(snowGeo, snowMat);
+            scene.add(snowSystem);
+        }
+
+        /**
+         * ============================================================================
+         * 4. POINTER INTERACTIONS (Click/Tap Gift Boxes & Christmas Tree) & MODALS
+         * ============================================================================
+         */
+        function setupPointerInteractions() {
+            const dom = renderer.domElement;
+
+            dom.addEventListener('pointerdown', (e) => {
+                pointerDownPos = { x: e.clientX, y: e.clientY };
+            });
+
+            dom.addEventListener('pointermove', (e) => {
+                const rect = dom.getBoundingClientRect();
+                pointer.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+                pointer.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+
+                raycaster.setFromCamera(pointer, camera);
+                const giftMeshes = [];
+                giftBoxes.forEach((g) => g.traverse((c) => { if (c.isMesh) giftMeshes.push(c); }));
+
+                const hitGift = raycaster.intersectObjects(giftMeshes, false).length > 0;
+                const hitTree = raycaster.intersectObjects(interactiveTreeMeshes, false).length > 0;
+                dom.style.cursor = (hitGift || hitTree) ? 'pointer' : 'grab';
+            });
+
+            dom.addEventListener('pointerup', (e) => {
+                // Ignore drag rotations
+                const moveDist = Math.hypot(e.clientX - pointerDownPos.x, e.clientY - pointerDownPos.y);
+                if (moveDist > 8) return;
+
+                const rect = dom.getBoundingClientRect();
+                pointer.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+                pointer.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+
+                raycaster.setFromCamera(pointer, camera);
+
+                // 1. Check Gift Boxes first
+                const giftMeshes = [];
+                giftBoxes.forEach((g) => g.traverse((c) => { if (c.isMesh) giftMeshes.push(c); }));
+                const giftHits = raycaster.intersectObjects(giftMeshes, false);
+                if (giftHits.length > 0) {
+                    const root = giftHits[0].object.userData.giftRoot;
+                    if (root) {
+                        openGiftModal(root.userData.wishIdx, false);
+                        return;
+                    }
+                }
+
+                // 2. Check Christmas Tree
+                const treeHits = raycaster.intersectObjects(interactiveTreeMeshes, false);
+                if (treeHits.length > 0) {
+                    openMemoryModal();
+                }
+            });
+        }
+
+        // Gift Modal Logic (Read + Custom Write/Edit + Share Link)
+        let activeWishIdx = 0;
+        let isEditingWish = false;
+        const giftModal = document.getElementById('gift-modal');
+        const giftViewMode = document.getElementById('gift-view-mode');
+        const giftEditMode = document.getElementById('gift-edit-mode');
+        const inputWishTitle = document.getElementById('input-wish-title');
+        const inputWishMessage = document.getElementById('input-wish-message');
+        const wishCharCount = document.getElementById('wish-char-count');
+        const giftToast = document.getElementById('gift-toast');
+
+        function showGiftToast(text) {
+            giftToast.textContent = text;
+            giftToast.classList.remove('hidden');
+            clearTimeout(giftToast._timer);
+            giftToast._timer = setTimeout(() => {
+                giftToast.classList.add('hidden');
+            }, 3200);
+        }
+
+        function renderGiftSelectorPills() {
+            const container = document.getElementById('gift-selector-pills');
+            container.innerHTML = '';
+            GIFT_WISHES.forEach((w, idx) => {
+                const btn = document.createElement('button');
+                const isActive = idx === activeWishIdx;
+                btn.type = 'button';
+                btn.className = isActive
+                    ? 'px-2.5 py-1 rounded-full text-xs font-bold bg-amber-400 text-slate-950 shadow transition cursor-pointer'
+                    : 'px-2.5 py-1 rounded-full text-xs font-medium glass-btn text-amber-100/90 cursor-pointer';
+                btn.textContent = `${w.badge} ${w.boxName}`;
+                btn.addEventListener('click', () => {
+                    openGiftModal(idx, isEditingWish);
+                });
+                container.appendChild(btn);
+            });
+        }
+
+        function setWishEditMode(editing) {
+            isEditingWish = editing;
+            if (editing) {
+                const wish = GIFT_WISHES[activeWishIdx];
+                inputWishTitle.value = wish.title;
+                inputWishMessage.value = wish.message;
+                wishCharCount.textContent = `${inputWishMessage.value.length}/400`;
+                giftViewMode.classList.add('hidden');
+                giftEditMode.classList.remove('hidden');
+                setTimeout(() => inputWishTitle.focus(), 50);
+            } else {
+                giftEditMode.classList.add('hidden');
+                giftViewMode.classList.remove('hidden');
+            }
+        }
+
+        function openGiftModal(idx, startInEdit = false) {
+            activeWishIdx = idx % GIFT_WISHES.length;
+            const wish = GIFT_WISHES[activeWishIdx];
+            document.getElementById('gift-badge').textContent = wish.badge;
+            document.getElementById('gift-subtitle').textContent = wish.subtitle;
+            document.getElementById('gift-title').textContent = wish.title;
+            document.getElementById('gift-message').textContent = wish.message;
+            giftToast.classList.add('hidden');
+            renderGiftSelectorPills();
+            setWishEditMode(startInEdit);
+            giftModal.classList.add('active');
+        }
+
+        function closeGiftModal() {
+            setWishEditMode(false);
+            giftModal.classList.remove('active');
+        }
+
+        document.getElementById('btn-close-gift-x').addEventListener('click', closeGiftModal);
+        document.getElementById('btn-close-gift').addEventListener('click', closeGiftModal);
+        giftModal.addEventListener('click', (e) => {
+            if (e.target === giftModal) {
+                closeGiftModal();
+            }
+        });
+        document.getElementById('btn-open-wish-editor').addEventListener('click', () => {
+            openGiftModal(activeWishIdx, true);
+        });
+        window.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                closeGiftModal();
+                memoryModal.classList.remove('active');
+            }
+        });
+
+        inputWishMessage.addEventListener('input', () => {
+            wishCharCount.textContent = `${inputWishMessage.value.length}/400`;
+        });
+
+        document.getElementById('btn-edit-wish').addEventListener('click', () => {
+            setWishEditMode(true);
+        });
+
+        document.getElementById('btn-cancel-edit').addEventListener('click', () => {
+            setWishEditMode(false);
+        });
+
+        document.getElementById('btn-save-wish').addEventListener('click', () => {
+            const newTitle = inputWishTitle.value.trim() || DEFAULT_GIFT_WISHES[activeWishIdx].title;
+            const newMsg = inputWishMessage.value.trim() || DEFAULT_GIFT_WISHES[activeWishIdx].message;
+
+            GIFT_WISHES[activeWishIdx].title = newTitle;
+            GIFT_WISHES[activeWishIdx].message = newMsg;
+            saveGiftWishesToStorage();
+
+            document.getElementById('gift-title').textContent = newTitle;
+            document.getElementById('gift-message').textContent = newMsg;
+            setWishEditMode(false);
+            showGiftToast('✅ Đã lưu lời chúc riêng của bạn vào hộp quà!');
+        });
+
+        document.getElementById('btn-reset-single-wish').addEventListener('click', () => {
+            const def = DEFAULT_GIFT_WISHES[activeWishIdx];
+            inputWishTitle.value = def.title;
+            inputWishMessage.value = def.message;
+            wishCharCount.textContent = `${def.message.length}/400`;
+        });
+
+        // Copy shareable URL containing encoded custom wishes in the hash
+        document.getElementById('btn-share-wishes').addEventListener('click', () => {
+            try {
+                const payload = GIFT_WISHES.map(w => ({ title: w.title, message: w.message }));
+                const encoded = btoa(unescape(encodeURIComponent(JSON.stringify(payload))));
+                const baseUrl = window.location.href.split('#')[0];
+                const shareUrl = `${baseUrl}#wishes=${encoded}`;
+
+                const tempInput = document.createElement('textarea');
+                tempInput.value = shareUrl;
+                document.body.appendChild(tempInput);
+                tempInput.select();
+                document.execCommand('copy');
+                document.body.removeChild(tempInput);
+
+                showGiftToast('🔗 Đã sao chép link! (Lưu ý: Cần đưa file lên web trước khi gửi link)');
+            } catch (err) {
+                showGiftToast('⚠️ Không thể tạo link chia sẻ, hãy thử lại!');
+            }
+        });
+
+        // Export a standalone HTML file with the user's custom wishes baked directly inside
+        document.getElementById('btn-export-html').addEventListener('click', () => {
+            try {
+                // Clone the document so we can strip runtime-injected canvas & Tailwind style tags
+                const clone = document.documentElement.cloneNode(true);
+                const clonedCanvasContainer = clone.querySelector('#canvas-container');
+                if (clonedCanvasContainer) {
+                    clonedCanvasContainer.innerHTML = '';
+                }
+                // Remove runtime styles injected by Tailwind CDN to prevent duplicate styles
+                clone.querySelectorAll('head style').forEach((styleEl) => {
+                    if (styleEl.textContent && styleEl.textContent.includes('--tw-')) {
+                        styleEl.remove();
+                    }
+                });
+                // Reset modal active states in exported HTML
+                clone.querySelectorAll('.modal-backdrop').forEach((m) => m.classList.remove('active'));
+
+                let htmlSource = '<!DOCTYPE html>\n' + clone.outerHTML;
+                const serializedWishes = JSON.stringify(GIFT_WISHES, null, 4);
+                htmlSource = htmlSource.replace(
+                    /const DEFAULT_GIFT_WISHES = \[[\s\S]*?\];/,
+                    `const DEFAULT_GIFT_WISHES = ${serializedWishes};`
+                );
+                const serializedMemories = JSON.stringify(MEMORIES, null, 4);
+                htmlSource = htmlSource.replace(
+                    /const MEMORIES = \[[\s\S]*?\];/,
+                    `const MEMORIES = ${serializedMemories};`
+                );
+                const blob = new Blob([htmlSource], { type: 'text/html;charset=utf-8' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = 'index.html';
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                URL.revokeObjectURL(url);
+                showGiftToast('📥 Đã tải file index.html kèm lời chúc & ảnh kỷ niệm!');
+            } catch (err) {
+                showGiftToast('⚠️ Lỗi khi xuất file HTML!');
+            }
+        });
+
+        // Memory Modal Logic (Triggered by clicking the Christmas Tree)
+        const memoryModal = document.getElementById('memory-modal');
+        const memoryNoteView = document.getElementById('memory-note-view');
+        const memoryNoteEdit = document.getElementById('memory-note-edit');
+
+        // Load saved custom memory text & photo if any
+        try {
+            const savedMem = localStorage.getItem(STORAGE_KEY_MEMORY);
+            if (savedMem) {
+                const parsedMem = JSON.parse(savedMem);
+                if (Array.isArray(parsedMem)) {
+                    parsedMem.forEach((m, i) => {
+                        if (MEMORIES[i] && m) {
+                            if (m.caption) MEMORIES[i].caption = m.caption;
+                            if (m.note) MEMORIES[i].note = m.note;
+                            if (m.photo) MEMORIES[i].photo = m.photo;
+                        }
+                    });
+                }
+            }
+        } catch (e) {}
+
+        function saveMemoriesToStorage() {
+            try {
+                localStorage.setItem(
+                    STORAGE_KEY_MEMORY,
+                    JSON.stringify(MEMORIES.map(m => ({ caption: m.caption, note: m.note, photo: m.photo })))
+                );
+            } catch (e) {
+                console.warn('Bộ nhớ đầy khi lưu ảnh kỷ niệm:', e);
+            }
+        }
+
+        function updateMemoryDisplay() {
+            const item = MEMORIES[currentMemoryIndex];
+            document.getElementById('memory-caption').textContent = item.caption;
+            document.getElementById('memory-note').textContent = item.note;
+            memoryNoteEdit.classList.add('hidden');
+            memoryNoteView.classList.remove('hidden');
+
+            const canvasEl = document.getElementById('memory-art-canvas');
+            const imgEl = document.getElementById('custom-memory-img');
+
+            if (item.photo) {
+                imgEl.src = item.photo;
+                imgEl.classList.remove('hidden');
+                canvasEl.classList.add('hidden');
+            } else {
+                canvasEl.classList.remove('hidden');
+                imgEl.classList.add('hidden');
+                renderMemoryIllustration(item.theme);
+            }
+        }
+
+        document.getElementById('btn-edit-memory-note').addEventListener('click', () => {
+            const item = MEMORIES[currentMemoryIndex];
+            document.getElementById('input-memory-caption').value = item.caption;
+            document.getElementById('input-memory-note').value = item.note;
+            memoryNoteView.classList.add('hidden');
+            memoryNoteEdit.classList.remove('hidden');
+        });
+
+        document.getElementById('btn-cancel-memory-note').addEventListener('click', () => {
+            memoryNoteEdit.classList.add('hidden');
+            memoryNoteView.classList.remove('hidden');
+        });
+
+        document.getElementById('btn-save-memory-note').addEventListener('click', () => {
+            const newCap = document.getElementById('input-memory-caption').value.trim();
+            const newNote = document.getElementById('input-memory-note').value.trim();
+            if (newCap) MEMORIES[currentMemoryIndex].caption = newCap;
+            if (newNote) MEMORIES[currentMemoryIndex].note = newNote;
+            saveMemoriesToStorage();
+            updateMemoryDisplay();
+        });
+
+        document.getElementById('btn-next-memory').addEventListener('click', () => {
+            currentMemoryIndex = (currentMemoryIndex + 1) % MEMORIES.length;
+            updateMemoryDisplay();
+        });
+
+        document.getElementById('btn-prev-memory').addEventListener('click', () => {
+            currentMemoryIndex = (currentMemoryIndex - 1 + MEMORIES.length) % MEMORIES.length;
+            updateMemoryDisplay();
+        });
+
+        function openMemoryModal() {
+            updateMemoryDisplay();
+            memoryModal.classList.add('active');
+        }
+
+        document.getElementById('btn-close-memory').addEventListener('click', () => {
+            memoryModal.classList.remove('active');
+        });
+
+        memoryModal.addEventListener('click', (e) => {
+            if (e.target === memoryModal) {
+                memoryModal.classList.remove('active');
+            }
+        });
+
+        // Trigger file input reliably across desktop, iOS Safari & embedded previews
+        const uploadPhotoInput = document.getElementById('upload-memory-photo');
+        document.getElementById('btn-trigger-photo').addEventListener('click', () => {
+            uploadPhotoInput.value = '';
+            uploadPhotoInput.click();
+        });
+
+        // Compress & save user's romantic photo into the current Christmas memory frame
+        uploadPhotoInput.addEventListener('change', (e) => {
+            const file = e.target.files && e.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = (ev) => {
+                const tempImg = new Image();
+                tempImg.onload = () => {
+                    const maxDim = 960;
+                    let w = tempImg.width;
+                    let h = tempImg.height;
+                    if (w > maxDim || h > maxDim) {
+                        if (w > h) {
+                            h = Math.round((h * maxDim) / w);
+                            w = maxDim;
+                        } else {
+                            w = Math.round((w * maxDim) / h);
+                            h = maxDim;
+                        }
+                    }
+                    const offCanvas = document.createElement('canvas');
+                    offCanvas.width = w;
+                    offCanvas.height = h;
+                    const offCtx = offCanvas.getContext('2d');
+                    offCtx.drawImage(tempImg, 0, 0, w, h);
+
+                    const compressedDataUrl = offCanvas.toDataURL('image/jpeg', 0.85);
+                    MEMORIES[currentMemoryIndex].photo = compressedDataUrl;
+                    saveMemoriesToStorage();
+                    updateMemoryDisplay();
+                };
+                tempImg.src = ev.target.result;
+            };
+            reader.readAsDataURL(file);
+        });
+
+        // Bottom Toolbar Buttons
+        document.getElementById('btn-music').addEventListener('click', () => {
+            const playing = musicBox.toggle();
+            document.getElementById('music-icon').textContent = playing ? '🎶' : '🎵';
+            document.getElementById('music-label').textContent = playing ? 'Nhạc Noel: Bật' : 'Nhạc Noel: Tắt';
+        });
+
+        document.getElementById('btn-rotate').addEventListener('click', () => {
+            autoRotate = !autoRotate;
+            document.getElementById('rotate-label').textContent = autoRotate ? 'Tự xoay: Bật' : 'Tự xoay: Tắt';
+            document.getElementById('rotate-label-mobile').textContent = autoRotate ? 'Xoay: Bật' : 'Xoay: Tắt';
+        });
+
+        document.getElementById('btn-reset').addEventListener('click', () => {
+            camera.position.set(0, 4.8, 13.5);
+            controls.target.set(0, 3.6, 0);
+            controls.update();
+        });
+
+        function onWindowResize() {
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+        }
+
+        /**
+         * ============================================================================
+         * 5. MAIN ANIMATION LOOP
+         * ============================================================================
+         */
+        function animate() {
+            requestAnimationFrame(animate);
+
+            const elapsed = clock.getElapsedTime();
+            const delta = Math.min(clock.getDelta(), 0.05);
+
+            // 1. Gentle automatic rotation of the Christmas Tree
+            if (autoRotate && mainTreeGroup) {
+                mainTreeGroup.rotation.y += 0.0045;
+            }
+
+            // 2. Top Star rotation & warm breathing glow
+            if (starGroup && starHalo) {
+                starGroup.rotation.y = Math.sin(elapsed * 1.4) * 0.35;
+                const pulse = 3.2 + Math.sin(elapsed * 3.5) * 0.45;
+                starHalo.scale.set(pulse, pulse, 1);
+            }
+
+            // 3. Twinkling multi-colored LED fairy lights
+            for (let i = 0; i < ledLights.length; i++) {
+                const item = ledLights[i];
+                const wave = 0.55 + 0.45 * Math.sin(elapsed * item.speed + item.phase);
+                item.halo.material.opacity = 0.35 + wave * 0.65;
+                const s = 0.32 + wave * 0.25;
+                item.halo.scale.set(s, s, 1);
+            }
+
+            // 4. Subtle festive bounce/breath on gift boxes
+            for (let i = 0; i < giftBoxes.length; i++) {
+                const g = giftBoxes[i];
+                const breath = 1 + Math.sin(elapsed * 2.2 + g.userData.hoverOffset) * 0.015;
+                g.scale.set(breath, breath, breath);
+            }
+
+            // 5. Continuous Falling Snow Particles
+            if (snowSystem) {
+                const posArr = snowSystem.geometry.attributes.position.array;
+                const { velocities, drifts } = snowSystem.geometry.userData;
+                for (let i = 0; i < velocities.length; i++) {
+                    const idx = i * 3;
+                    posArr[idx + 1] -= velocities[i] * 0.025;
+                    posArr[idx] += Math.sin(elapsed * 0.8 + drifts[i]) * 0.008;
+                    posArr[idx + 2] += Math.cos(elapsed * 0.7 + drifts[i]) * 0.008;
+
+                    if (posArr[idx + 1] < 0) {
+                        posArr[idx + 1] = 24;
+                        posArr[idx] = (Math.random() - 0.5) * 46;
+                        posArr[idx + 2] = (Math.random() - 0.5) * 46;
+                    }
+                }
+                snowSystem.geometry.attributes.position.needsUpdate = true;
+            }
+
+            controls.update();
+            renderer.render(scene, camera);
+        }
+
+        // Start after window load
+        window.onload = function () {
+            renderMemoryIllustration('starry_couple');
+            initScene();
+            animate();
+        };
+    </script>
+
+</body></html>
